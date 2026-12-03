@@ -299,7 +299,6 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       <div class="checkcard"><strong>Área segura, controlada y sin personal expuesto</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
       <div class="checkcard"><strong>Disponibilidad de agua y punto de drenaje / descarga</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
       <div class="checkcard"><strong>Protocolo / permiso de prueba disponible</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
-      <div class="checkcard" data-close-blocker="1"><strong>Se revisaron todas las uniones entre tubos del tramo ensayado</strong><div class="checkrow"><select id="unionesRevisadas" data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Sí — revisadas</option><option value="NO CUMPLE">No — falta revisar</option><option value="NA">No aplica</option></select><input type="text" placeholder="Ej.: uniones inspeccionadas visualmente durante la prueba" data-save></div></div>
     </div>
   </section>
 
@@ -392,6 +391,9 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   <h2>8. Bitácora y cierre técnico</h2>
   <section class="section">
     <div class="safety"><b>Guía antes de cerrar el protocolo:</b> registra cualquier interrupción, causa, hora aproximada, acción correctiva y si fue necesario reiniciar el periodo de prueba. Deja también una recomendación cuando exista una condición que deba atenderse en futuros empalmes a válvulas, accesorios u otros tramos.</div>
+    <div class="precheck" style="margin-top:12px">
+      <div class="checkcard" data-close-blocker="1"><strong>Se revisaron todas las uniones entre tubos del tramo ensayado antes de cerrar el protocolo</strong><div class="checkrow"><select id="unionesRevisadas" data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Sí — todas revisadas</option><option value="NO CUMPLE">No — falta revisar</option><option value="NA">No aplica</option></select><input type="text" placeholder="Ej.: se inspeccionaron visualmente todas las uniones durante el periodo de prueba" data-save></div></div>
+    </div>
     <div class="grid2" style="margin-top:12px">
       <div class="field">
         <label>Bitácora / anotación de campo</label>
@@ -613,23 +615,24 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     if(externalIncident==='SI'&&externalBlocksPeriod==='SI')reasons.push('la incidencia externa impidió completar el periodo exigido; debe completarse o reiniciarse el periodo válido');
     if(Number.isFinite(gaugeMax)&&Number.isFinite(target)&&target>gaugeMax)reasons.push('la presión objetivo supera el rango máximo registrado del manómetro');
 
+    const externalPending=externalIncident==='SI'&&externalBlocksPeriod==='SI';
     const hardFail=
       checks.criticalFails>0 ||
       leak==='SI' ||
       intervention==='SI' ||
-      (Number.isFinite(final)&&Number.isFinite(min)&&final<min) ||
-      (Number.isFinite(maxDrop)&&maxDrop>=0&&Number.isFinite(caida)&&caida>maxDrop) ||
-      (Number.isFinite(dur)&&Number.isFinite(req)&&r.length>=2&&dur<req);
+      (!externalPending&&Number.isFinite(final)&&Number.isFinite(min)&&final<min) ||
+      (!externalPending&&Number.isFinite(maxDrop)&&maxDrop>=0&&Number.isFinite(caida)&&caida>maxDrop) ||
+      (!externalPending&&Number.isFinite(dur)&&Number.isFinite(req)&&r.length>=2&&dur<req);
 
     if(hardFail){
       status='NO CONFORME / REQUIERE REPETIR O CORREGIR';
       cls='bad';
-      if(leak==='SI')reasons.push('se registró fuga visible');
-      if(intervention==='SI')reasons.push('hubo intervención durante el periodo de prueba');
-      if(Number.isFinite(final)&&Number.isFinite(min)&&final<min)reasons.push('la presión final está por debajo del mínimo aceptable');
-      if(Number.isFinite(maxDrop)&&maxDrop>=0&&Number.isFinite(caida)&&caida>maxDrop)reasons.push('la caída registrada supera la tolerancia definida');
-      if(Number.isFinite(dur)&&Number.isFinite(req)&&r.length>=2&&dur<req)reasons.push('la duración registrada es menor que la requerida');
-    } else if(externalIncident==='SI'&&externalBlocksPeriod==='SI'){
+      if(leak==='SI')reasons.push('se registró fuga atribuible al tramo ensayado');
+      if(intervention==='SI')reasons.push('hubo intervención sobre el tramo ensayado durante el periodo de prueba');
+      if(!externalPending&&Number.isFinite(final)&&Number.isFinite(min)&&final<min)reasons.push('la presión final está por debajo del mínimo aceptable');
+      if(!externalPending&&Number.isFinite(maxDrop)&&maxDrop>=0&&Number.isFinite(caida)&&caida>maxDrop)reasons.push('la caída registrada supera la tolerancia definida');
+      if(!externalPending&&Number.isFinite(dur)&&Number.isFinite(req)&&r.length>=2&&dur<req)reasons.push('la duración registrada es menor que la requerida');
+    } else if(externalPending){
       status='PRUEBA PENDIENTE DE COMPLETAR — INCIDENCIA EXTERNA';
       cls='warn';
     } else if(checks.closeBlockers>0 || requiredFields.some(v=>String(v).trim()==='') || r.length<2 || checks.pending>0){
