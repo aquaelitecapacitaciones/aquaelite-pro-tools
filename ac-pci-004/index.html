@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b2239">
-<title>AC-PCI-004 | AquaCheck Prueba Hidráulica PCI</title>
+<title>AC-PCI-004 | AquaCheck – Protocolo de Prueba Hidráulica PCI</title>
 <style>
 :root{
   --navy:#08243b;--navy2:#0d334e;--blue:#087ea4;--cyan:#18b8d7;--bg:#eef5f7;
@@ -177,9 +177,9 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       <img id="brandImg" alt="Aquaelite" src="https://aquaelitecapacitaciones.github.io/aquaelite-acceso-clientes/logo-aquaelite.png">
     </div>
     <div>
-      <h1>AquaCheck – Prueba Hidráulica PCI</h1>
+      <h1>AquaCheck – Protocolo de Prueba Hidráulica PCI</h1>
       <div class="sub">Registro digital de campo para pruebas hidrostáticas en sistemas de agua contra incendio.</div>
-      <span class="code">AC-PCI-004 · Digital v1.0 R01</span>
+      <span class="code">AC-PCI-004 · Digital v1.0 R02</span>
     </div>
   </header>
 
@@ -299,6 +299,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       <div class="checkcard"><strong>Área segura, controlada y sin personal expuesto</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
       <div class="checkcard"><strong>Disponibilidad de agua y punto de drenaje / descarga</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
       <div class="checkcard"><strong>Protocolo / permiso de prueba disponible</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
+      <div class="checkcard" data-close-blocker="1"><strong>Se revisaron todas las uniones entre tubos del tramo ensayado</strong><div class="checkrow"><select id="unionesRevisadas" data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Sí — revisadas</option><option value="NO CUMPLE">No — falta revisar</option><option value="NA">No aplica</option></select><input type="text" placeholder="Ej.: uniones inspeccionadas visualmente durante la prueba" data-save></div></div>
     </div>
   </section>
 
@@ -336,38 +337,87 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   <section class="section">
     <div class="grid3">
       <div class="field">
-        <label>¿Se observó fuga visible? *</label>
+        <label>¿Se observó fuga en el tramo / tubería ensayada? *</label>
         <select id="fugaVisible" data-save>
           <option value="">Pendiente</option>
           <option value="NO">No</option>
-          <option value="SI">Sí</option>
+          <option value="SI">Sí — atribuible al tramo ensayado</option>
         </select>
+        <div class="hint">Solo marcar “Sí” cuando la fuga pertenezca al sistema o tramo que se está evaluando.</div>
       </div>
       <div class="field">
-        <label>¿Se realizó ajuste / reparación durante el periodo? *</label>
+        <label>¿Se presentó fuga o incidencia en conexión auxiliar / montaje de prueba? *</label>
+        <select id="incidenciaExterna" data-save>
+          <option value="">Pendiente</option>
+          <option value="NO">No</option>
+          <option value="SI">Sí — externa al tramo ensayado</option>
+        </select>
+        <div class="hint">Ej.: empalme temporal al equipo de presurización, manguera, adaptador o accesorio de conexión. Se registra como advertencia y no descalifica por sí sola al tramo.</div>
+      </div>
+      <div class="field">
+        <label>¿Se realizó ajuste / reparación sobre el tramo ensayado durante el periodo? *</label>
         <select id="intervencion" data-save>
           <option value="">Pendiente</option>
           <option value="NO">No</option>
-          <option value="SI">Sí — requiere repetir prueba</option>
+          <option value="SI">Sí — requiere repetir el periodo aplicable</option>
         </select>
       </div>
+    </div>
+
+    <div id="externalIncidentBox" class="safety hidden">
+      <b>⚠ Incidencia externa registrada.</b> Esta condición debe documentarse y corregirse, pero no se considera automáticamente una falla de la tubería o tramo ensayado. Si la incidencia impidió mantener o completar el periodo de prueba, registre la paralización y reinicie el periodo aplicable después de corregirla.
+    </div>
+
+    <div class="grid3" style="margin-top:12px">
       <div class="field">
         <label>Condición al cierre</label>
         <select id="condicionCierre" data-save>
           <option value="">Seleccionar</option>
-          <option>Sin fugas visibles</option>
-          <option>Con fuga localizada</option>
+          <option>Sin fugas visibles en el tramo ensayado</option>
+          <option>Con fuga atribuible al tramo ensayado</option>
+          <option>Incidencia externa corregida / observada</option>
           <option>Requiere verificación adicional</option>
         </select>
       </div>
+      <div class="field"><label>Ubicación / componente de la incidencia</label><input id="ubicacionFuga" type="text" placeholder="Ej.: empalme temporal bomba–manguera / unión HDPE / válvula..." data-save></div>
+      <div class="field"><label>Acción adoptada</label><input id="accionIncidencia" type="text" placeholder="Ej.: se despresurizó, corrigió empalme y reinició la prueba" data-save></div>
     </div>
+
     <div class="grid2" style="margin-top:12px">
-      <div class="field"><label>Ubicación / componente observado</label><textarea id="ubicacionFuga" data-save></textarea></div>
-      <div class="field"><label>Hallazgos durante recorrido</label><textarea id="hallazgos" data-save></textarea></div>
+      <div class="field"><label>Hallazgos durante el recorrido</label><textarea id="hallazgos" placeholder="Describe qué se observó en tuberías, uniones, accesorios y soportes." data-save></textarea></div>
+      <div class="field"><label>Incidencia externa / advertencia</label><textarea id="detalleIncidenciaExterna" placeholder="Ej.: fuga en accesorio de empalme al equipo de presurización, no vinculada al tramo HDPE ensayado." data-save></textarea></div>
     </div>
   </section>
 
-  <h2>8. Evidencias fotográficas</h2>
+  <h2>8. Bitácora y cierre técnico</h2>
+  <section class="section">
+    <div class="safety"><b>Guía antes de cerrar el protocolo:</b> registra cualquier interrupción, causa, hora aproximada, acción correctiva y si fue necesario reiniciar el periodo de prueba. Deja también una recomendación cuando exista una condición que deba atenderse en futuros empalmes a válvulas, accesorios u otros tramos.</div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="field">
+        <label>Bitácora / anotación de campo</label>
+        <textarea id="bitacora" placeholder="Ej.: Se paralizó la prueba a las ___ por ___. Se despresurizó el sistema, se corrigió ___ y se reinició la prueba a las ___. / Sin incidencias adicionales." data-save></textarea>
+      </div>
+      <div class="field">
+        <label>Se recomienda...</label>
+        <textarea id="recomendacionCampo" placeholder="Ej.: revisar y asegurar los empalmes a válvulas o accesorios antes de futuras pruebas / reemplazar el accesorio temporal / verificar torque o sistema de unión según fabricante." data-save></textarea>
+      </div>
+      <div class="field">
+        <label>Observación adicional</label>
+        <textarea id="observacionCierre" placeholder="Campo libre para cualquier condición relevante antes de emitir el protocolo." data-save></textarea>
+      </div>
+      <div class="field">
+        <label>¿La incidencia externa impidió completar el periodo exigido?</label>
+        <select id="incidenciaImpidePeriodo" data-save>
+          <option value="">No aplica / seleccionar</option>
+          <option value="NO">No — se completó el periodo exigido</option>
+          <option value="SI">Sí — debe reiniciarse/completarse el periodo</option>
+        </select>
+        <div class="hint">Si la incidencia fue externa pero impidió completar el tiempo requerido, el tramo no queda “no conforme”; el protocolo permanece pendiente hasta completar el periodo válido.</div>
+      </div>
+    </div>
+  </section>
+
+  <h2>9. Evidencias fotográficas</h2>
   <section class="section">
     <div class="photos" id="photos">
       <div class="photo-card" data-photo="0"><div class="photo-preview">Foto 1 · Montaje / manómetro</div><div class="photo-actions no-print"><label class="filebtn ghost">📷 Tomar / elegir foto<input type="file" accept="image/*" capture="environment" hidden></label></div><input type="text" placeholder="Descripción de la evidencia" data-caption data-save style="margin-top:8px"></div>
@@ -378,7 +428,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     <div class="smallprint" style="margin-top:10px">Las imágenes se comprimen para facilitar el uso desde celular y se guardan únicamente en el borrador local del dispositivo.</div>
   </section>
 
-  <h2>9. Resultado de la prueba</h2>
+  <h2>10. Resultado de la prueba</h2>
   <section class="section">
     <div class="resultcard warn" id="resultCard">
       <div class="resulttitle" id="resultTitle">PENDIENTE DE EVALUACIÓN</div>
@@ -396,7 +446,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     </div>
   </section>
 
-  <h2>10. Conformidad y firmas</h2>
+  <h2>11. Conformidad y firmas</h2>
   <section class="section">
     <div class="signature-grid">
       <div class="sigcard">
@@ -515,8 +565,9 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     const cards=[...document.querySelectorAll('.checkcard')];
     const pending=cards.filter(c=>!c.querySelector('[data-check]').value).length;
     const criticalFails=cards.filter(c=>c.dataset.critical==='1'&&c.querySelector('[data-check]').value==='NO CUMPLE').length;
+    const closeBlockers=cards.filter(c=>c.dataset.closeBlocker==='1'&&c.querySelector('[data-check]').value!=='CUMPLE'&&c.querySelector('[data-check]').value!=='NA').length;
     const fails=cards.filter(c=>c.querySelector('[data-check]').value==='NO CUMPLE').length;
-    return {pending,criticalFails,fails};
+    return {pending,criticalFails,closeBlockers,fails};
   }
 
   function evaluate(writeConclusion){
@@ -532,6 +583,8 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     const dropRaw=el('caidaPermitida').value;
     const maxDrop=dropRaw===''?NaN:Number(dropRaw);
     const leak=el('fugaVisible').value;
+    const externalIncident=el('incidenciaExterna').value;
+    const externalBlocksPeriod=el('incidenciaImpidePeriodo').value;
     const intervention=el('intervencion').value;
     const checks=precheckStatus();
     const gaugeMax=Number(el('manoMax').value);
@@ -545,7 +598,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       el('cliente').value,el('proyecto').value,el('fecha').value,el('lugar').value,el('sector').value,
       el('tipoSistema').value,el('responsable').value,el('fuente').value,el('presionObjetivo').value,
       el('presionMin').value,el('duracionReq').value,el('manoModelo').value,el('manoMax').value,
-      leak,intervention
+      leak,externalIncident,intervention
     ];
     let status='PENDIENTE / REQUIERE VERIFICACIÓN';
     let cls='warn';
@@ -555,6 +608,9 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     if(r.length<2)reasons.push('se requieren al menos dos lecturas');
     if(checks.pending>0)reasons.push('hay verificaciones previas pendientes');
     if(checks.criticalFails>0)reasons.push('existe una condición crítica de preparación no conforme');
+    if(checks.closeBlockers>0)reasons.push('aún no se confirma la revisión de todas las uniones entre tubos del tramo ensayado');
+    if(externalIncident==='SI')reasons.push('se registró una incidencia externa al tramo ensayado; debe quedar documentada como advertencia');
+    if(externalIncident==='SI'&&externalBlocksPeriod==='SI')reasons.push('la incidencia externa impidió completar el periodo exigido; debe completarse o reiniciarse el periodo válido');
     if(Number.isFinite(gaugeMax)&&Number.isFinite(target)&&target>gaugeMax)reasons.push('la presión objetivo supera el rango máximo registrado del manómetro');
 
     const hardFail=
@@ -573,10 +629,20 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       if(Number.isFinite(final)&&Number.isFinite(min)&&final<min)reasons.push('la presión final está por debajo del mínimo aceptable');
       if(Number.isFinite(maxDrop)&&maxDrop>=0&&Number.isFinite(caida)&&caida>maxDrop)reasons.push('la caída registrada supera la tolerancia definida');
       if(Number.isFinite(dur)&&Number.isFinite(req)&&r.length>=2&&dur<req)reasons.push('la duración registrada es menor que la requerida');
-    } else if(reasons.length===0){
-      status='PRUEBA HIDRÁULICA CONFORME';
+    } else if(externalIncident==='SI'&&externalBlocksPeriod==='SI'){
+      status='PRUEBA PENDIENTE DE COMPLETAR — INCIDENCIA EXTERNA';
+      cls='warn';
+    } else if(checks.closeBlockers>0 || requiredFields.some(v=>String(v).trim()==='') || r.length<2 || checks.pending>0){
+      status='PENDIENTE / REQUIERE VERIFICACIÓN';
+      cls='warn';
+    } else {
+      status=externalIncident==='SI'?'PRUEBA HIDRÁULICA CONFORME CON ADVERTENCIA':'PRUEBA HIDRÁULICA CONFORME';
       cls='good';
-      reasons.push('se alcanzó el criterio registrado, se cumplió la duración y no se reportaron fugas visibles ni intervenciones durante el periodo');
+      if(externalIncident==='SI'){
+        reasons.push('la incidencia registrada corresponde a una conexión auxiliar o montaje de prueba y no descalifica por sí sola el tramo ensayado');
+      }else{
+        reasons.push('se alcanzó el criterio registrado, se cumplió la duración y no se reportaron fugas atribuibles al tramo ensayado ni intervenciones durante el periodo');
+      }
     }
 
     const card=el('resultCard');
@@ -671,7 +737,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       obs:c.querySelector('input').value
     }));
     return {
-      version:'AC-PCI-004 Digital v1.0 R01',
+      version:'AC-PCI-004 Digital v1.0 R02',
       savedAt:new Date().toISOString(),
       fields,checks,readings:readingsData(),photos,
       captions:[...document.querySelectorAll('[data-caption]')].map(x=>x.value),
@@ -741,6 +807,12 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   }
 
+  function updateExternalIncident(){
+    const box=el('externalIncidentBox');
+    if(el('incidenciaExterna').value==='SI')box.classList.remove('hidden');
+    else box.classList.add('hidden');
+  }
+
   function validateCriteria(){
     const target=Number(el('presionObjetivo').value), gauge=Number(el('manoMax').value);
     const w=el('gaugeWarning');
@@ -775,6 +847,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   });
   document.addEventListener('change',e=>{
     if(e.target.matches('[data-save]')){saveDraft();evaluate(false)}
+    if(e.target.id==='incidenciaExterna')updateExternalIncident();
     if(e.target.id==='unidad')updateGauge();
     if(['presionObjetivo','manoMax'].includes(e.target.id))validateCriteria();
   });
@@ -785,7 +858,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   if(!el('fecha').value)el('fecha').value=new Date().toISOString().slice(0,10);
   loadDraft();
   if(document.querySelectorAll('.reading').length===0){addReading({min:0});}
-  updateGauge();validateCriteria();
+  updateGauge();updateExternalIncident();validateCriteria();
 })();
 </script>
 </body>
