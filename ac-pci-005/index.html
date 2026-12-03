@@ -164,7 +164,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     <div>
       <h1>AquaCheck – Protocolo de Prueba Hidráulica PCI</h1>
       <div class="sub">Registro digital de campo para pruebas hidrostáticas en sistemas de agua contra incendio.</div>
-      <span class="code">AC-PCI-005 · Digital v1.0 R01</span>
+      <span class="code">AC-PCI-005 · Digital v1.0 R02</span>
     </div>
   </header>
 
@@ -385,15 +385,15 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     <div class="grid2" style="margin-top:12px">
       <div class="field">
         <label>Bitácora / anotación de campo</label>
-        <textarea id="bitacora" placeholder="Ej.: La prueba se inició a las ____. Se presentó una incidencia en ____. Se despresurizó el sistema, se corrigió la condición y la prueba se reinició a las ____. No se observaron otras incidencias durante el periodo de prueba." data-save></textarea>
+        <textarea id="bitacora" data-save>La prueba se inició a las ____ con una presión de ____ psi. Durante la ejecución se observó ________________________________. Se despresurizó el sistema, se corrigió ________________________________ y la prueba se reinició a las ____. No se observaron otras incidencias durante el periodo de prueba.</textarea>
       </div>
       <div class="field">
         <label>Se recomienda...</label>
-        <textarea id="recomendacionCampo" placeholder="Ej.: Revisar previamente los empalmes a válvulas, accesorios y conexiones del equipo de presurización antes de futuras pruebas. Verificar que las uniones queden correctamente aseguradas según el sistema instalado." data-save></textarea>
+        <textarea id="recomendacionCampo" data-save>Se recomienda revisar previamente los empalmes a válvulas, accesorios y conexiones del equipo de presurización antes de futuras pruebas. Asimismo, verificar que las uniones queden correctamente aseguradas según el sistema instalado y atender la siguiente condición: ________________________________.</textarea>
       </div>
       <div class="field">
         <label>Observación adicional</label>
-        <textarea id="observacionCierre" placeholder="Registre aquí cualquier condición relevante observada durante la prueba o deje este campo en blanco si no existen observaciones adicionales." data-save></textarea>
+        <textarea id="observacionCierre" data-save>Observación adicional: ________________________________________________________________________________________________.</textarea>
       </div>
       <div class="field">
         <label>¿La incidencia externa impidió completar el periodo exigido?</label>
