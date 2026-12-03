@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2239">
+<title>AC-PCI-004 | AquaCheck Prueba Hidráulica PCI</title>
+<style>
+:root{
+  --navy:#08243b;--navy2:#0d334e;--blue:#087ea4;--cyan:#18b8d7;--bg:#eef5f7;
+  --line:#cfe0e6;--text:#182630;--muted:#667984;--green:#227a59;--greenbg:#e9f7f0;
+  --red:#b43b3b;--redbg:#fff0f0;--amber:#a96610;--amberbg:#fff6e5;--white:#fff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+.toolbar{
+  position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(9px);
+  border-bottom:1px solid var(--line);padding:9px max(10px,env(safe-area-inset-right)) 9px max(10px,env(safe-area-inset-left));
+  display:flex;gap:8px;justify-content:center;flex-wrap:wrap
+}
+button,.filebtn{
+  border:0;border-radius:10px;padding:11px 14px;font-weight:800;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px
+}
+.primary{background:linear-gradient(90deg,var(--blue),var(--cyan));color:#fff}
+.secondary{background:var(--navy);color:#fff}
+.ghost{background:#e9f1f4;color:var(--navy);border:1px solid #d6e4e9}
+.danger{background:#fff0f0;color:var(--red);border:1px solid #efd0d0}
+.wrap{max-width:1050px;margin:auto;padding:18px}
+.sheet{background:#fff;border-radius:18px;box-shadow:0 18px 50px #07324a18;padding:28px;margin:4px auto 24px}
+.head{
+  display:grid;grid-template-columns:170px 1fr;gap:22px;align-items:center;
+  padding-bottom:18px;border-bottom:4px solid var(--blue)
+}
+.brandbox{
+  height:92px;border:1px solid #d6e2e7;border-radius:12px;background:#fff;display:flex;
+  align-items:center;justify-content:center;overflow:hidden;padding:8px
+}
+.brandbox img{max-width:100%;max-height:100%;object-fit:contain}
+h1{font-size:26px;line-height:1.1;color:var(--navy);margin:0 0 7px;letter-spacing:-.02em}
+.sub{font-size:13px;color:var(--muted);line-height:1.45}
+.code{display:inline-block;margin-top:8px;background:var(--navy);color:white;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800}
+.hero{
+  margin:20px 0 8px;background:linear-gradient(135deg,#0b2942,#0a4260);color:#fff;border-radius:16px;padding:18px
+}
+.hero h2{color:#fff;border:0;padding:0;margin:0 0 10px}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.flow .step{background:#ffffff10;border:1px solid #ffffff24;border-radius:10px;padding:10px 8px;text-align:center;font-size:11px;line-height:1.3}
+.flow .step b{display:block;font-size:18px;margin-bottom:4px}
+.safety{
+  background:var(--amberbg);border-left:5px solid #e0a33a;border-radius:10px;padding:12px 14px;
+  font-size:12px;line-height:1.55;margin:14px 0 0
+}
+h2{
+  font-size:17px;color:var(--navy);margin:28px 0 12px;border-left:5px solid var(--cyan);padding-left:9px
+}
+.section{
+  border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;background:#fff
+}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.field{min-width:0}
+label{display:block;font-size:11px;font-weight:800;color:#40535e;margin:0 0 5px}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=tel],select,textarea{
+  width:100%;padding:10px 11px;border:1px solid #bfcfd6;border-radius:8px;background:#fff;color:var(--text);outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #18b8d715}
+textarea{min-height:76px;resize:vertical}
+.hint{font-size:10px;color:var(--muted);line-height:1.45;margin-top:4px}
+.unitrow{display:grid;grid-template-columns:1fr 88px;gap:7px}
+.statusline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:6px 9px;font-size:10px;font-weight:800}
+.badge.info{background:#e9f5fb;color:#0b6b8e}
+.badge.good{background:var(--greenbg);color:var(--green)}
+.badge.warn{background:var(--amberbg);color:var(--amber)}
+.badge.bad{background:var(--redbg);color:var(--red)}
+.precheck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.checkcard{border:1px solid var(--line);border-radius:10px;padding:10px;background:#f9fcfd}
+.checkcard strong{display:block;font-size:12px;color:var(--navy);margin-bottom:7px}
+.checkrow{display:grid;grid-template-columns:120px 1fr;gap:7px}
+.checkrow input{padding:8px}
+.timerpanel{
+  display:grid;grid-template-columns:1.1fr .9fr;gap:14px;align-items:stretch
+}
+.timerbox,.gaugebox{
+  border-radius:14px;padding:16px;background:#f5fafc;border:1px solid var(--line)
+}
+.timerdisplay{font-size:34px;font-weight:900;letter-spacing:.04em;color:var(--navy);margin:4px 0 10px}
+.timerbuttons{display:flex;gap:7px;flex-wrap:wrap}
+.timerbuttons button{padding:9px 11px}
+.gauge{
+  min-height:150px;border-radius:16px;background:radial-gradient(circle at 50% 42%,#fff 0 42%,#dcebf0 43% 44%,#0c3550 45% 46%,#f8fbfc 47%);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px solid #cadde4
+}
+.gaugevalue{font-size:36px;font-weight:900;color:var(--navy)}
+.gaugeunit{font-size:12px;color:var(--muted);font-weight:800}
+.reading-controls{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0}
+.readings{display:grid;gap:10px}
+.reading{
+  border:1px solid var(--line);border-radius:12px;padding:10px;background:#fbfdfe;
+  display:grid;grid-template-columns:76px 90px 120px 1fr 40px;gap:8px;align-items:end
+}
+.reading .remove{background:#fff0f0;color:var(--red);padding:10px 0;border:1px solid #efd0d0}
+.reading-photo{margin-top:7px;display:flex;align-items:center;gap:8px}
+.reading-photo img{width:72px;height:56px;border-radius:7px;object-fit:cover;border:1px solid var(--line)}
+.resultcard{border-radius:16px;padding:18px;margin-top:14px;border:2px solid #c9d8de;background:#f7fafb}
+.resultcard.good{background:var(--greenbg);border-color:#8dc9ad}
+.resultcard.bad{background:var(--redbg);border-color:#e1aaaa}
+.resultcard.warn{background:var(--amberbg);border-color:#e7ca8e}
+.resulttitle{font-size:22px;font-weight:900;color:var(--navy);margin-bottom:6px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.metric{background:#fff;border:1px solid #d7e4e8;border-radius:10px;padding:10px;text-align:center}
+.metric b{display:block;font-size:18px;color:var(--navy)}
+.metric span{font-size:9.5px;color:var(--muted)}
+.photos{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.photo-card{border:1px dashed #9fb5bf;border-radius:12px;padding:10px;background:#fbfdfe;min-height:210px}
+.photo-preview{
+  height:145px;display:flex;align-items:center;justify-content:center;border-radius:9px;overflow:hidden;background:#edf4f6;
+  color:#71858f;font-size:11px;text-align:center;margin-bottom:8px
+}
+.photo-preview img{width:100%;height:100%;object-fit:cover}
+.photo-actions{display:flex;gap:7px;align-items:center}
+.photo-actions .filebtn{padding:9px 10px;font-size:11px;flex:1}
+.signature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.sigcard{border:1px solid var(--line);border-radius:12px;padding:12px}
+canvas.signature{width:100%;height:150px;border:1px dashed #aebfc6;border-radius:9px;background:#fff;touch-action:none;display:block}
+.sigtools{display:flex;justify-content:flex-end;margin-top:7px}
+.sigtools button{padding:7px 10px;font-size:11px}
+.footer{border-top:1px solid var(--line);margin-top:26px;padding-top:12px;text-align:center;color:#78909b;font-size:10px;line-height:1.6}
+.autosave{font-size:10px;color:#55717d;text-align:center;padding:2px 0 0}
+.smallprint{font-size:10px;color:var(--muted);line-height:1.45}
+.hidden{display:none!important}
+hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
+@media(max-width:760px){
+  .wrap{padding:8px}.sheet{padding:15px;border-radius:12px;margin:0 auto 14px}
+  .head,.grid2,.grid3,.grid4,.timerpanel,.signature-grid{grid-template-columns:1fr}
+  .head{gap:12px}.brandbox{height:74px;width:210px;max-width:100%}
+  h1{font-size:22px}.flow{grid-template-columns:repeat(2,1fr)}
+  .precheck{grid-template-columns:1fr}
+  .checkrow{grid-template-columns:110px 1fr}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .photos{grid-template-columns:1fr}
+  .reading{grid-template-columns:72px 82px 1fr 40px}
+  .reading .obs{grid-column:1/-1}
+  .timerdisplay{font-size:30px}
+  .toolbar{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}
+  .toolbar button,.toolbar .filebtn{white-space:nowrap;flex:0 0 auto}
+}
+@media print{
+  body{background:#fff}.toolbar,.no-print,.autosave{display:none!important}.wrap{padding:0}.sheet{box-shadow:none;border-radius:0;margin:0;max-width:none;padding:8mm}
+  .section,.resultcard,.sigcard,.photo-card,.timerbox,.gaugebox{break-inside:avoid;page-break-inside:avoid}
+  input,select,textarea{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:3px;background:transparent}
+  .flow .step{border-color:#8ea6b0}.hero{background:#eaf3f7!important;color:var(--navy)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .hero h2{color:var(--navy)!important}.resultcard{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .photo-actions,.remove,.sigtools{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <label class="filebtn ghost">🖼️ Logo <input id="logoFile" type="file" accept="image/*" hidden></label>
+  <button id="btnSave" class="ghost" type="button">💾 Guardar</button>
+  <button id="btnExport" class="ghost" type="button">⬇️ Exportar datos</button>
+  <button id="btnEvaluate" class="secondary" type="button">✓ Evaluar prueba</button>
+  <button id="btnPrint" class="primary" type="button">📄 Imprimir / PDF</button>
+  <button id="btnClear" class="danger" type="button">Limpiar</button>
+</div>
+<div class="autosave" id="autosave">Borrador local listo.</div>
+
+<div class="wrap">
+<div class="sheet">
+  <header class="head">
+    <div class="brandbox" id="brandBox">
+      <img id="brandImg" alt="Aquaelite" src="https://aquaelitecapacitaciones.github.io/aquaelite-acceso-clientes/logo-aquaelite.png">
+    </div>
+    <div>
+      <h1>AquaCheck – Prueba Hidráulica PCI</h1>
+      <div class="sub">Registro digital de campo para pruebas hidrostáticas en sistemas de agua contra incendio.</div>
+      <span class="code">AC-PCI-004 · Digital v1.0 R01</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h2>Flujo de trabajo en campo</h2>
+    <div class="flow">
+      <div class="step"><b>01</b>Delimitar</div>
+      <div class="step"><b>02</b>Verificar</div>
+      <div class="step"><b>03</b>Llenar / purgar</div>
+      <div class="step"><b>04</b>Presurizar</div>
+      <div class="step"><b>05</b>Mantener / inspeccionar</div>
+      <div class="step"><b>06</b>Cerrar / documentar</div>
+    </div>
+    <div class="safety"><b>Criterio técnico:</b> la presión y duración de prueba deben definirse según el sistema, edición normativa aplicable, proyecto, fabricante y/o autoridad competente. Esta herramienta no reemplaza esa verificación previa.</div>
+  </section>
+
+  <h2>1. Datos de proyecto y campo</h2>
+  <section class="section">
+    <div class="grid3">
+      <div class="field"><label>Cliente *</label><input id="cliente" type="text" data-save></div>
+      <div class="field"><label>Proyecto / obra *</label><input id="proyecto" type="text" data-save></div>
+      <div class="field"><label>Fecha *</label><input id="fecha" type="date" data-save></div>
+      <div class="field"><label>Lugar / dirección *</label><input id="lugar" type="text" data-save></div>
+      <div class="field"><label>Área / nivel / sector ensayado *</label><input id="sector" type="text" data-save></div>
+      <div class="field"><label>OT / código interno</label><input id="ot" type="text" data-save></div>
+    </div>
+    <div class="grid3" style="margin-top:12px">
+      <div class="field">
+        <label>Tipo de sistema *</label>
+        <select id="tipoSistema" data-save>
+          <option value="">Seleccionar</option>
+          <option>Rociadores automáticos</option>
+          <option>Gabinetes / standpipe</option>
+          <option>Red exterior / enterrada</option>
+          <option>Sistema combinado</option>
+          <option>Cuarto de bombas / manifold</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="field"><label>Material de tubería</label><input id="material" type="text" placeholder="Acero, HDPE, CPVC, etc." data-save></div>
+      <div class="field"><label>Diámetro(s)</label><input id="diametro" type="text" placeholder='Ej. 4", 6"' data-save></div>
+    </div>
+  </section>
+
+  <h2>2. Personal responsable</h2>
+  <section class="section">
+    <div class="grid3">
+      <div class="field"><label>Ingeniero(a) / supervisor responsable *</label><input id="responsable" type="text" data-save></div>
+      <div class="field"><label>CIP / colegiatura</label><input id="cip" type="text" data-save></div>
+      <div class="field"><label>Empresa responsable</label><input id="empresaResp" type="text" value="Aquaelite®" data-save></div>
+      <div class="field"><label>Técnico / operador de prueba</label><input id="tecnico" type="text" data-save></div>
+      <div class="field"><label>Contratista ejecutor</label><input id="contratista" type="text" data-save></div>
+      <div class="field"><label>Representante / testigo del cliente</label><input id="testigo" type="text" data-save></div>
+    </div>
+  </section>
+
+  <h2>3. Criterio de prueba</h2>
+  <section class="section">
+    <div class="grid3">
+      <div class="field">
+        <label>Fuente del criterio *</label>
+        <select id="fuente" data-save>
+          <option value="">Seleccionar</option>
+          <option>Proyecto / especificación técnica</option>
+          <option>NFPA 13</option>
+          <option>NFPA 14</option>
+          <option>NFPA 24</option>
+          <option>Fabricante</option>
+          <option>Autoridad competente / AHJ</option>
+          <option>Procedimiento QA-QC aprobado</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="field"><label>Edición / sección / plano / procedimiento</label><input id="referencia" type="text" placeholder="Registrar referencia exacta" data-save></div>
+      <div class="field">
+        <label>Unidad de presión *</label>
+        <select id="unidad" data-save>
+          <option value="psi">psi</option>
+          <option value="bar">bar</option>
+          <option value="kPa">kPa</option>
+        </select>
+      </div>
+      <div class="field"><label>Presión de trabajo del sistema</label><input id="presionTrabajo" type="number" step="0.1" data-save></div>
+      <div class="field"><label>Presión objetivo de prueba *</label><input id="presionObjetivo" type="number" step="0.1" data-save></div>
+      <div class="field"><label>Presión mínima aceptable *</label><input id="presionMin" type="number" step="0.1" data-save><div class="hint">Definir según el criterio aprobado; no se calcula automáticamente.</div></div>
+      <div class="field"><label>Duración requerida *</label><div class="unitrow"><input id="duracionReq" type="number" min="0" step="1" data-save><select id="duracionUnidad" data-save><option value="min">min</option><option value="h">h</option></select></div></div>
+      <div class="field"><label>Caída máxima permitida</label><input id="caidaPermitida" type="number" min="0" step="0.1" data-save><div class="hint">Opcional. Solo si el criterio aplicable define tolerancia.</div></div>
+      <div class="field"><label>Medio de prueba</label><select id="medio" data-save><option>Agua limpia</option><option>Otro medio aprobado</option></select></div>
+    </div>
+    <div id="criteriaWarning" class="safety hidden"></div>
+  </section>
+
+  <h2>4. Equipo e instrumentación</h2>
+  <section class="section">
+    <div class="grid3">
+      <div class="field"><label>Bomba / equipo de presurización</label><input id="equipo" type="text" data-save></div>
+      <div class="field"><label>Marca / modelo</label><input id="equipoModelo" type="text" data-save></div>
+      <div class="field"><label>Serie / identificación</label><input id="equipoSerie" type="text" data-save></div>
+      <div class="field"><label>Manómetro – marca / modelo *</label><input id="manoModelo" type="text" data-save></div>
+      <div class="field"><label>Manómetro – serie</label><input id="manoSerie" type="text" data-save></div>
+      <div class="field"><label>Rango máximo del manómetro *</label><input id="manoMax" type="number" min="0" step="0.1" data-save></div>
+      <div class="field"><label>Certificado / código de calibración</label><input id="calibracion" type="text" data-save></div>
+      <div class="field"><label>Fecha de calibración / verificación</label><input id="fechaCal" type="date" data-save></div>
+      <div class="field"><label>Conexión del manómetro</label><input id="puntoMano" type="text" placeholder="Punto bajo, manifold, extremo, etc." data-save></div>
+    </div>
+    <div id="gaugeWarning" class="safety hidden"></div>
+  </section>
+
+  <h2>5. Verificación previa</h2>
+  <section class="section">
+    <div class="precheck" id="precheck">
+      <div class="checkcard" data-critical="1"><strong>Sistema / sector correctamente aislado</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
+      <div class="checkcard" data-critical="1"><strong>Tubería llena y aire purgado</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
+      <div class="checkcard" data-critical="1"><strong>Manómetro apto y verificable</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
+      <div class="checkcard"><strong>Soportes, anclajes y uniones accesibles para inspección</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
+      <div class="checkcard"><strong>Válvulas / tapones / accesorios configurados para la prueba</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
+      <div class="checkcard"><strong>Área segura, controlada y sin personal expuesto</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
+      <div class="checkcard"><strong>Disponibilidad de agua y punto de drenaje / descarga</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
+      <div class="checkcard"><strong>Protocolo / permiso de prueba disponible</strong><div class="checkrow"><select data-check data-save><option value="">Pendiente</option><option value="CUMPLE">Cumple</option><option value="NO CUMPLE">No cumple</option><option value="NA">No aplica</option></select><input type="text" placeholder="Observación" data-save></div></div>
+    </div>
+  </section>
+
+  <h2>6. Ejecución de la prueba</h2>
+  <section class="section">
+    <div class="timerpanel">
+      <div class="timerbox">
+        <label>Cronómetro de campo</label>
+        <div class="timerdisplay" id="timerDisplay">00:00:00</div>
+        <div class="timerbuttons no-print">
+          <button class="secondary" type="button" id="timerStart">▶ Iniciar</button>
+          <button class="ghost" type="button" id="timerPause">Ⅱ Pausar</button>
+          <button class="ghost" type="button" id="timerReset">↺ Reiniciar</button>
+        </div>
+        <div class="hint">El cronómetro continúa por hora real aunque el teléfono bloquee la pantalla. Guarda el borrador antes de cerrar la pestaña.</div>
+      </div>
+      <div class="gaugebox">
+        <label>Lectura actual</label>
+        <div class="gauge">
+          <div class="gaugevalue" id="gaugeValue">—</div>
+          <div class="gaugeunit" id="gaugeUnit">psi</div>
+        </div>
+        <div class="field" style="margin-top:10px"><input id="presionActual" type="number" step="0.1" placeholder="Presión actual"></div>
+      </div>
+    </div>
+
+    <div class="reading-controls no-print">
+      <div class="smallprint">Registra la lectura inicial una vez estabilizada la presión. Luego añade lecturas durante el periodo de prueba.</div>
+      <button class="primary" id="addReading" type="button">+ Registrar lectura</button>
+    </div>
+    <div class="readings" id="readings"></div>
+  </section>
+
+  <h2>7. Inspección durante la prueba</h2>
+  <section class="section">
+    <div class="grid3">
+      <div class="field">
+        <label>¿Se observó fuga visible? *</label>
+        <select id="fugaVisible" data-save>
+          <option value="">Pendiente</option>
+          <option value="NO">No</option>
+          <option value="SI">Sí</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>¿Se realizó ajuste / reparación durante el periodo? *</label>
+        <select id="intervencion" data-save>
+          <option value="">Pendiente</option>
+          <option value="NO">No</option>
+          <option value="SI">Sí — requiere repetir prueba</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Condición al cierre</label>
+        <select id="condicionCierre" data-save>
+          <option value="">Seleccionar</option>
+          <option>Sin fugas visibles</option>
+          <option>Con fuga localizada</option>
+          <option>Requiere verificación adicional</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="field"><label>Ubicación / componente observado</label><textarea id="ubicacionFuga" data-save></textarea></div>
+      <div class="field"><label>Hallazgos durante recorrido</label><textarea id="hallazgos" data-save></textarea></div>
+    </div>
+  </section>
+
+  <h2>8. Evidencias fotográficas</h2>
+  <section class="section">
+    <div class="photos" id="photos">
+      <div class="photo-card" data-photo="0"><div class="photo-preview">Foto 1 · Montaje / manómetro</div><div class="photo-actions no-print"><label class="filebtn ghost">📷 Tomar / elegir foto<input type="file" accept="image/*" capture="environment" hidden></label></div><input type="text" placeholder="Descripción de la evidencia" data-caption data-save style="margin-top:8px"></div>
+      <div class="photo-card" data-photo="1"><div class="photo-preview">Foto 2 · Sector / tubería ensayada</div><div class="photo-actions no-print"><label class="filebtn ghost">📷 Tomar / elegir foto<input type="file" accept="image/*" capture="environment" hidden></label></div><input type="text" placeholder="Descripción de la evidencia" data-caption data-save style="margin-top:8px"></div>
+      <div class="photo-card" data-photo="2"><div class="photo-preview">Foto 3 · Lectura durante prueba</div><div class="photo-actions no-print"><label class="filebtn ghost">📷 Tomar / elegir foto<input type="file" accept="image/*" capture="environment" hidden></label></div><input type="text" placeholder="Descripción de la evidencia" data-caption data-save style="margin-top:8px"></div>
+      <div class="photo-card" data-photo="3"><div class="photo-preview">Foto 4 · Cierre / hallazgo</div><div class="photo-actions no-print"><label class="filebtn ghost">📷 Tomar / elegir foto<input type="file" accept="image/*" capture="environment" hidden></label></div><input type="text" placeholder="Descripción de la evidencia" data-caption data-save style="margin-top:8px"></div>
+    </div>
+    <div class="smallprint" style="margin-top:10px">Las imágenes se comprimen para facilitar el uso desde celular y se guardan únicamente en el borrador local del dispositivo.</div>
+  </section>
+
+  <h2>9. Resultado de la prueba</h2>
+  <section class="section">
+    <div class="resultcard warn" id="resultCard">
+      <div class="resulttitle" id="resultTitle">PENDIENTE DE EVALUACIÓN</div>
+      <div id="resultDetail" class="smallprint">Complete los datos obligatorios y registre como mínimo una lectura inicial y una lectura final.</div>
+      <div class="metrics">
+        <div class="metric"><b id="mInicial">—</b><span>Presión inicial</span></div>
+        <div class="metric"><b id="mFinal">—</b><span>Presión final</span></div>
+        <div class="metric"><b id="mCaida">—</b><span>Caída registrada</span></div>
+        <div class="metric"><b id="mDuracion">—</b><span>Duración registrada</span></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="field"><label>Conclusión técnica</label><textarea id="conclusion" data-save></textarea></div>
+      <div class="field"><label>Recomendaciones / acciones pendientes</label><textarea id="recomendaciones" data-save></textarea></div>
+    </div>
+  </section>
+
+  <h2>10. Conformidad y firmas</h2>
+  <section class="section">
+    <div class="signature-grid">
+      <div class="sigcard">
+        <label>Firma del ingeniero(a) / supervisor responsable</label>
+        <canvas id="sigResp" class="signature"></canvas>
+        <div class="sigtools no-print"><button class="ghost" type="button" data-clear-sig="sigResp">Limpiar firma</button></div>
+        <div class="grid2" style="margin-top:8px">
+          <input id="firmaRespNombre" type="text" placeholder="Nombre" data-save>
+          <input id="firmaRespCip" type="text" placeholder="CIP / colegiatura" data-save>
+        </div>
+      </div>
+      <div class="sigcard">
+        <label>Firma del representante / testigo</label>
+        <canvas id="sigTestigo" class="signature"></canvas>
+        <div class="sigtools no-print"><button class="ghost" type="button" data-clear-sig="sigTestigo">Limpiar firma</button></div>
+        <div class="grid2" style="margin-top:8px">
+          <input id="firmaTestigoNombre" type="text" placeholder="Nombre" data-save>
+          <input id="firmaTestigoCargo" type="text" placeholder="Cargo / empresa" data-save>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    Aquaelite® · Soluciones integrales en agua y sistemas contra incendio · Tel. 970 683 322 · ingenieriaefire@gmail.com<br>
+    Este registro documenta condiciones observadas durante la prueba. La aceptación técnica debe sustentarse en el criterio normativo, contractual y de proyecto aplicable.
+  </footer>
+</div>
+</div>
+
+<script>
+(function(){
+  const KEY='aq_ac_pci_004_v1';
+  const el=id=>document.getElementById(id);
+  let timer={start:null,acc:0};
+  let timerInt=null;
+  let photos=[null,null,null,null];
+  const signatures={};
+
+  function pad(n){return String(n).padStart(2,'0')}
+  function elapsedMs(){
+    return timer.acc+(timer.start?Date.now()-timer.start:0);
+  }
+  function fmtMs(ms){
+    const s=Math.max(0,Math.floor(ms/1000)), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
+    return pad(h)+':'+pad(m)+':'+pad(sec);
+  }
+  function updateTimer(){
+    el('timerDisplay').textContent=fmtMs(elapsedMs());
+  }
+  function startTimer(){
+    if(timer.start)return;
+    timer.start=Date.now();
+    timerInt=setInterval(updateTimer,500);
+    updateTimer();saveDraft();
+  }
+  function pauseTimer(){
+    if(timer.start){timer.acc+=Date.now()-timer.start;timer.start=null}
+    clearInterval(timerInt);timerInt=null;updateTimer();saveDraft();
+  }
+  function resetTimer(){
+    timer={start:null,acc:0};clearInterval(timerInt);timerInt=null;updateTimer();saveDraft();
+  }
+
+  function pressureUnit(){return el('unidad').value||'psi'}
+  function updateGauge(){
+    const v=el('presionActual').value;
+    el('gaugeValue').textContent=v===''?'—':v;
+    el('gaugeUnit').textContent=pressureUnit();
+  }
+
+  function timeNow(){
+    const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+  function elapsedMinutes(){
+    return Math.round(elapsedMs()/60000*10)/10;
+  }
+
+  function addReading(data){
+    data=data||{};
+    const row=document.createElement('div');
+    row.className='reading';
+    row.innerHTML=
+      '<div class="field"><label>Hora</label><input class="rTime" type="time" value="'+(data.time||timeNow())+'"></div>'+
+      '<div class="field"><label>Min</label><input class="rMin" type="number" step="0.1" value="'+(data.min!==undefined?data.min:elapsedMinutes())+'"></div>'+
+      '<div class="field"><label>Presión</label><input class="rPressure" type="number" step="0.1" value="'+(data.pressure!==undefined?data.pressure:(el('presionActual').value||''))+'"></div>'+
+      '<div class="field obs"><label>Observación</label><input class="rObs" type="text" value="'+escapeHtml(data.obs||'')+'" placeholder="Estable, sin fugas, sector recorrido..."></div>'+
+      '<button type="button" class="remove no-print">×</button>';
+    row.querySelector('.remove').onclick=function(){row.remove();saveDraft();evaluate(false)};
+    row.querySelectorAll('input').forEach(x=>x.addEventListener('input',()=>{saveDraft();evaluate(false)}));
+    el('readings').appendChild(row);
+    saveDraft();evaluate(false);
+  }
+
+  function readingsData(){
+    return [...document.querySelectorAll('.reading')].map(r=>({
+      time:r.querySelector('.rTime').value,
+      min:Number(r.querySelector('.rMin').value),
+      pressure:Number(r.querySelector('.rPressure').value),
+      obs:r.querySelector('.rObs').value
+    })).filter(x=>Number.isFinite(x.pressure));
+  }
+
+  function durationReqMinutes(){
+    const n=Number(el('duracionReq').value);
+    if(!Number.isFinite(n))return NaN;
+    return el('duracionUnidad').value==='h'?n*60:n;
+  }
+
+  function precheckStatus(){
+    const cards=[...document.querySelectorAll('.checkcard')];
+    const pending=cards.filter(c=>!c.querySelector('[data-check]').value).length;
+    const criticalFails=cards.filter(c=>c.dataset.critical==='1'&&c.querySelector('[data-check]').value==='NO CUMPLE').length;
+    const fails=cards.filter(c=>c.querySelector('[data-check]').value==='NO CUMPLE').length;
+    return {pending,criticalFails,fails};
+  }
+
+  function evaluate(writeConclusion){
+    const r=readingsData();
+    const unit=pressureUnit();
+    const initial=r.length?r[0].pressure:NaN;
+    const final=r.length?r[r.length-1].pressure:NaN;
+    const caida=Number.isFinite(initial)&&Number.isFinite(final)?initial-final:NaN;
+    const dur=r.length?Math.max(...r.map(x=>Number.isFinite(x.min)?x.min:0)):0;
+    const req=durationReqMinutes();
+    const target=Number(el('presionObjetivo').value);
+    const min=Number(el('presionMin').value);
+    const maxDrop=Number(el('caidaPermitida').value);
+    const leak=el('fugaVisible').value;
+    const intervention=el('intervencion').value;
+    const checks=precheckStatus();
+    const gaugeMax=Number(el('manoMax').value);
+
+    el('mInicial').textContent=Number.isFinite(initial)?initial+' '+unit:'—';
+    el('mFinal').textContent=Number.isFinite(final)?final+' '+unit:'—';
+    el('mCaida').textContent=Number.isFinite(caida)?Math.round(caida*100)/100+' '+unit:'—';
+    el('mDuracion').textContent=dur?dur+' min':'—';
+
+    const requiredFields=[
+      el('cliente').value,el('proyecto').value,el('fecha').value,el('lugar').value,el('sector').value,
+      el('tipoSistema').value,el('responsable').value,el('fuente').value,el('presionObjetivo').value,
+      el('presionMin').value,el('duracionReq').value,el('manoModelo').value,el('manoMax').value,
+      leak,intervention
+    ];
+    let status='PENDIENTE / REQUIERE VERIFICACIÓN';
+    let cls='warn';
+    let reasons=[];
+
+    if(requiredFields.some(v=>String(v).trim()===''))reasons.push('faltan datos obligatorios');
+    if(r.length<2)reasons.push('se requieren al menos dos lecturas');
+    if(checks.pending>0)reasons.push('hay verificaciones previas pendientes');
+    if(checks.criticalFails>0)reasons.push('existe una condición crítica de preparación no conforme');
+    if(Number.isFinite(gaugeMax)&&Number.isFinite(target)&&target>gaugeMax)reasons.push('la presión objetivo supera el rango máximo registrado del manómetro');
+
+    const hardFail=
+      checks.criticalFails>0 ||
+      leak==='SI' ||
+      intervention==='SI' ||
+      (Number.isFinite(final)&&Number.isFinite(min)&&final<min) ||
+      (Number.isFinite(maxDrop)&&maxDrop>=0&&Number.isFinite(caida)&&caida>maxDrop) ||
+      (Number.isFinite(dur)&&Number.isFinite(req)&&r.length>=2&&dur<req);
+
+    if(hardFail){
+      status='NO CONFORME / REQUIERE REPETIR O CORREGIR';
+      cls='bad';
+      if(leak==='SI')reasons.push('se registró fuga visible');
+      if(intervention==='SI')reasons.push('hubo intervención durante el periodo de prueba');
+      if(Number.isFinite(final)&&Number.isFinite(min)&&final<min)reasons.push('la presión final está por debajo del mínimo aceptable');
+      if(Number.isFinite(maxDrop)&&maxDrop>=0&&Number.isFinite(caida)&&caida>maxDrop)reasons.push('la caída registrada supera la tolerancia definida');
+      if(Number.isFinite(dur)&&Number.isFinite(req)&&r.length>=2&&dur<req)reasons.push('la duración registrada es menor que la requerida');
+    } else if(reasons.length===0){
+      status='PRUEBA HIDRÁULICA CONFORME';
+      cls='good';
+      reasons.push('se alcanzó el criterio registrado, se cumplió la duración y no se reportaron fugas visibles ni intervenciones durante el periodo');
+    }
+
+    const card=el('resultCard');
+    card.className='resultcard '+cls;
+    el('resultTitle').textContent=status;
+    el('resultDetail').textContent=reasons.length?capitalize(reasons.join('; '))+'.':'Sin observaciones.';
+
+    if(writeConclusion!==false){
+      let sentence='Resultado: '+status+'. ';
+      if(Number.isFinite(initial)&&Number.isFinite(final)){
+        sentence+='Presión inicial '+initial+' '+unit+', presión final '+final+' '+unit;
+        if(Number.isFinite(caida))sentence+=', variación '+(Math.round(caida*100)/100)+' '+unit;
+        sentence+='. ';
+      }
+      if(dur)sentence+='Duración registrada '+dur+' min. ';
+      sentence+=reasons.length?capitalize(reasons.join('; '))+'.':'';
+      el('conclusion').value=sentence;
+    }
+    return {status,reasons,initial,final,caida,dur,checks};
+  }
+
+  function capitalize(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+
+  async function compressImage(file,maxW,quality){
+    return new Promise((resolve,reject)=>{
+      const rd=new FileReader();
+      rd.onload=function(){
+        const im=new Image();
+        im.onload=function(){
+          const scale=Math.min(1,maxW/im.width);
+          const c=document.createElement('canvas');
+          c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);
+          c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+          resolve(c.toDataURL('image/jpeg',quality));
+        };
+        im.onerror=reject;im.src=rd.result;
+      };
+      rd.onerror=reject;rd.readAsDataURL(file);
+    });
+  }
+
+  async function handlePhoto(card,file){
+    if(!file)return;
+    const idx=Number(card.dataset.photo);
+    const data=await compressImage(file,1200,.72);
+    photos[idx]=data;
+    const p=card.querySelector('.photo-preview');
+    p.innerHTML='<img alt="Evidencia fotográfica" src="'+data+'">';
+    saveDraft();
+  }
+
+  async function handleLogo(file){
+    if(!file)return;
+    const data=await compressImage(file,900,.82);
+    el('brandImg').src=data;saveDraft();
+  }
+
+  function setupSignature(id){
+    const c=el(id),ctx=c.getContext('2d');
+    let drawing=false,last=null;
+    function resize(){
+      const ratio=window.devicePixelRatio||1;
+      const old=signatures[id]||c.toDataURL();
+      c.width=c.clientWidth*ratio;c.height=c.clientHeight*ratio;
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#12242d';
+      if(signatures[id]){
+        const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,c.clientWidth,c.clientHeight);im.src=signatures[id];
+      }
+    }
+    function pos(e){const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top}}
+    function down(e){drawing=true;last=pos(e);e.preventDefault()}
+    function move(e){if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;e.preventDefault()}
+    function up(){if(!drawing)return;drawing=false;signatures[id]=c.toDataURL('image/png');saveDraft()}
+    c.addEventListener('mousedown',down);c.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
+    c.addEventListener('touchstart',down,{passive:false});c.addEventListener('touchmove',move,{passive:false});c.addEventListener('touchend',up);
+    setTimeout(resize,0);
+    return {resize,clear:function(){ctx.clearRect(0,0,c.clientWidth,c.clientHeight);signatures[id]=null;saveDraft()}};
+  }
+
+  const sigApis={sigResp:setupSignature('sigResp'),sigTestigo:setupSignature('sigTestigo')};
+
+  function snapshot(){
+    const fields={};
+    document.querySelectorAll('[data-save]').forEach((x,i)=>{
+      const key=x.id||('anon_'+i);
+      fields[key]=x.value;
+    });
+    const checks=[...document.querySelectorAll('.checkcard')].map(c=>({
+      status:c.querySelector('[data-check]').value,
+      obs:c.querySelector('input').value
+    }));
+    return {
+      version:'AC-PCI-004 Digital v1.0 R01',
+      savedAt:new Date().toISOString(),
+      fields,checks,readings:readingsData(),photos,
+      brand:el('brandImg').src,
+      signatures:{sigResp:signatures.sigResp||null,sigTestigo:signatures.sigTestigo||null},
+      timer:{start:timer.start,acc:timer.acc}
+    };
+  }
+
+  function saveDraft(){
+    try{
+      localStorage.setItem(KEY,JSON.stringify(snapshot()));
+      el('autosave').textContent='Borrador guardado en este dispositivo · '+new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+    }catch(e){
+      el('autosave').textContent='No se pudo guardar todo el borrador local. Exporte los datos antes de salir.';
+    }
+  }
+
+  function loadDraft(){
+    try{
+      const raw=localStorage.getItem(KEY);if(!raw)return;
+      const d=JSON.parse(raw);
+      if(d.fields){
+        Object.entries(d.fields).forEach(([k,v])=>{const x=el(k);if(x)x.value=v});
+      }
+      if(Array.isArray(d.checks)){
+        [...document.querySelectorAll('.checkcard')].forEach((c,i)=>{
+          if(!d.checks[i])return;
+          c.querySelector('[data-check]').value=d.checks[i].status||'';
+          c.querySelector('input').value=d.checks[i].obs||'';
+        });
+      }
+      el('readings').innerHTML='';
+      (d.readings||[]).forEach(addReading);
+      photos=d.photos||[null,null,null,null];
+      [...document.querySelectorAll('.photo-card')].forEach((card,i)=>{
+        if(photos[i])card.querySelector('.photo-preview').innerHTML='<img alt="Evidencia fotográfica" src="'+photos[i]+'">';
+      });
+      if(d.brand)el('brandImg').src=d.brand;
+      if(d.signatures){
+        Object.keys(d.signatures).forEach(id=>{
+          if(!d.signatures[id])return;
+          signatures[id]=d.signatures[id];
+          const c=el(id),ctx=c.getContext('2d'),im=new Image();
+          im.onload=()=>ctx.drawImage(im,0,0,c.clientWidth,c.clientHeight);im.src=d.signatures[id];
+        });
+      }
+      if(d.timer){timer=d.timer;if(timer.start)timerInt=setInterval(updateTimer,500)}
+      updateTimer();updateGauge();evaluate(false);
+      el('autosave').textContent='Borrador recuperado de este dispositivo.';
+    }catch(e){}
+  }
+
+  function exportData(){
+    const result=evaluate(false);
+    const d=snapshot();
+    d.resultado=result;
+    const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    const project=(el('proyecto').value||'prueba-pci').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
+    a.download='AC-PCI-004_'+project+'_'+(el('fecha').value||'sin-fecha')+'.json';
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+
+  function validateCriteria(){
+    const target=Number(el('presionObjetivo').value), gauge=Number(el('manoMax').value);
+    const w=el('gaugeWarning');
+    if(Number.isFinite(target)&&Number.isFinite(gauge)&&target>gauge){
+      w.textContent='ATENCIÓN: la presión objetivo ('+target+' '+pressureUnit()+') supera el rango máximo del manómetro registrado ('+gauge+' '+pressureUnit()+').';
+      w.classList.remove('hidden');
+    }else w.classList.add('hidden');
+  }
+
+  function clearAll(){
+    if(!confirm('¿Limpiar completamente este registro y el borrador local?'))return;
+    localStorage.removeItem(KEY);
+    location.reload();
+  }
+
+  el('timerStart').onclick=startTimer;el('timerPause').onclick=pauseTimer;el('timerReset').onclick=resetTimer;
+  el('addReading').onclick=()=>addReading();
+  el('btnEvaluate').onclick=()=>{evaluate(true);saveDraft();el('resultCard').scrollIntoView({behavior:'smooth',block:'center'})};
+  el('btnPrint').onclick=()=>{evaluate(true);saveDraft();window.print()};
+  el('btnSave').onclick=saveDraft;el('btnExport').onclick=exportData;el('btnClear').onclick=clearAll;
+
+  el('logoFile').addEventListener('change',e=>handleLogo(e.target.files[0]));
+  [...document.querySelectorAll('.photo-card')].forEach(card=>{
+    card.querySelector('input[type=file]').addEventListener('change',e=>handlePhoto(card,e.target.files[0]));
+  });
+  document.querySelectorAll('[data-clear-sig]').forEach(b=>b.onclick=()=>sigApis[b.dataset.clearSig].clear());
+
+  document.addEventListener('input',e=>{
+    if(e.target.matches('[data-save]')){saveDraft();evaluate(false)}
+    if(e.target.id==='presionActual')updateGauge();
+    if(['presionObjetivo','manoMax'].includes(e.target.id))validateCriteria();
+  });
+  document.addEventListener('change',e=>{
+    if(e.target.matches('[data-save]')){saveDraft();evaluate(false)}
+    if(e.target.id==='unidad')updateGauge();
+    if(['presionObjetivo','manoMax'].includes(e.target.id))validateCriteria();
+  });
+
+  window.addEventListener('beforeunload',saveDraft);
+  window.addEventListener('resize',()=>Object.values(sigApis).forEach(x=>x.resize()));
+
+  if(!el('fecha').value)el('fecha').value=new Date().toISOString().slice(0,10);
+  loadDraft();
+  if(document.querySelectorAll('.reading').length===0){addReading({min:0});addReading({min:60});}
+  updateGauge();validateCriteria();
+})();
+</script>
+</body>
+</html>
