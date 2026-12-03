@@ -193,7 +193,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       <div class="step"><b>05</b>Mantener / inspeccionar</div>
       <div class="step"><b>06</b>Cerrar / documentar</div>
     </div>
-    <div class="safety"><b>Criterio técnico:</b> la presión y duración de prueba deben definirse según el sistema, edición normativa aplicable, proyecto, fabricante y/o autoridad competente. Esta herramienta no reemplaza esa verificación previa.</div>
+    <div class="safety"><b>Criterio técnico:</b> la presión y duración de prueba deben definirse según el sistema, edición normativa aplicable, proyecto, fabricante y/o autoridad competente. Esta herramienta no reemplaza esa verificación previa. No ajuste ni intervenga uniones con el sistema presurizado; despresurice antes de corregir.</div>
   </section>
 
   <h2>1. Datos de proyecto y campo</h2>
@@ -435,6 +435,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   let timerInt=null;
   let photos=[null,null,null,null];
   const signatures={};
+  let loading=false;
 
   function pad(n){return String(n).padStart(2,'0')}
   function elapsedMs(){
@@ -492,12 +493,16 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   }
 
   function readingsData(){
-    return [...document.querySelectorAll('.reading')].map(r=>({
-      time:r.querySelector('.rTime').value,
-      min:Number(r.querySelector('.rMin').value),
-      pressure:Number(r.querySelector('.rPressure').value),
-      obs:r.querySelector('.rObs').value
-    })).filter(x=>Number.isFinite(x.pressure));
+    return [...document.querySelectorAll('.reading')].map(r=>{
+      const minRaw=r.querySelector('.rMin').value;
+      const pressureRaw=r.querySelector('.rPressure').value;
+      return {
+        time:r.querySelector('.rTime').value,
+        min:minRaw===''?NaN:Number(minRaw),
+        pressure:pressureRaw===''?NaN:Number(pressureRaw),
+        obs:r.querySelector('.rObs').value
+      };
+    }).filter(x=>Number.isFinite(x.pressure));
   }
 
   function durationReqMinutes(){
@@ -524,7 +529,8 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     const req=durationReqMinutes();
     const target=Number(el('presionObjetivo').value);
     const min=Number(el('presionMin').value);
-    const maxDrop=Number(el('caidaPermitida').value);
+    const dropRaw=el('caidaPermitida').value;
+    const maxDrop=dropRaw===''?NaN:Number(dropRaw);
     const leak=el('fugaVisible').value;
     const intervention=el('intervencion').value;
     const checks=precheckStatus();
@@ -668,6 +674,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       version:'AC-PCI-004 Digital v1.0 R01',
       savedAt:new Date().toISOString(),
       fields,checks,readings:readingsData(),photos,
+      captions:[...document.querySelectorAll('[data-caption]')].map(x=>x.value),
       brand:el('brandImg').src,
       signatures:{sigResp:signatures.sigResp||null,sigTestigo:signatures.sigTestigo||null},
       timer:{start:timer.start,acc:timer.acc}
@@ -675,6 +682,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   }
 
   function saveDraft(){
+    if(loading)return;
     try{
       localStorage.setItem(KEY,JSON.stringify(snapshot()));
       el('autosave').textContent='Borrador guardado en este dispositivo · '+new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
@@ -685,7 +693,8 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 
   function loadDraft(){
     try{
-      const raw=localStorage.getItem(KEY);if(!raw)return;
+      loading=true;
+      const raw=localStorage.getItem(KEY);if(!raw){loading=false;return;}
       const d=JSON.parse(raw);
       if(d.fields){
         Object.entries(d.fields).forEach(([k,v])=>{const x=el(k);if(x)x.value=v});
@@ -702,6 +711,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       photos=d.photos||[null,null,null,null];
       [...document.querySelectorAll('.photo-card')].forEach((card,i)=>{
         if(photos[i])card.querySelector('.photo-preview').innerHTML='<img alt="Evidencia fotográfica" src="'+photos[i]+'">';
+        if(d.captions&&d.captions[i]!==undefined)card.querySelector('[data-caption]').value=d.captions[i];
       });
       if(d.brand)el('brandImg').src=d.brand;
       if(d.signatures){
@@ -714,8 +724,9 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       }
       if(d.timer){timer=d.timer;if(timer.start)timerInt=setInterval(updateTimer,500)}
       updateTimer();updateGauge();evaluate(false);
+      loading=false;
       el('autosave').textContent='Borrador recuperado de este dispositivo.';
-    }catch(e){}
+    }catch(e){loading=false}
   }
 
   function exportData(){
@@ -773,7 +784,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 
   if(!el('fecha').value)el('fecha').value=new Date().toISOString().slice(0,10);
   loadDraft();
-  if(document.querySelectorAll('.reading').length===0){addReading({min:0});addReading({min:60});}
+  if(document.querySelectorAll('.reading').length===0){addReading({min:0});}
   updateGauge();validateCriteria();
 })();
 </script>
