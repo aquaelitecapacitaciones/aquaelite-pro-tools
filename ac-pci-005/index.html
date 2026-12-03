@@ -151,6 +151,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   <button id="btnExport" class="ghost" type="button">⬇️ Exportar datos</button>
   <button id="btnEvaluate" class="secondary" type="button">✓ Evaluar prueba</button>
   <button id="btnPrint" class="primary" type="button">📄 Imprimir / PDF</button>
+  <button id="btnRestoreText" class="ghost" type="button">↺ Restaurar texto guía</button>
   <button id="btnClear" class="danger" type="button">Limpiar</button>
 </div>
 <div class="autosave" id="autosave">Borrador local listo.</div>
@@ -469,11 +470,17 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 
 <script>
 (function(){
-  const KEY='aq_ac_pci_005_v1';
+  const KEY='aq_ac_pci_005_r02_prefill';
   const el=id=>document.getElementById(id);
   let photos=[null,null,null,null];
   const signatures={};
   let loading=false;
+
+  const DEFAULT_TEXTS={
+    bitacora:'La prueba se inició a las ____ con una presión de ____ psi. Durante la ejecución se observó ________________________________. Se despresurizó el sistema, se corrigió ________________________________ y la prueba se reinició a las ____. No se observaron otras incidencias durante el periodo de prueba.',
+    recomendacionCampo:'Se recomienda revisar previamente los empalmes a válvulas, accesorios y conexiones del equipo de presurización antes de futuras pruebas. Asimismo, verificar que las uniones queden correctamente aseguradas según el sistema instalado y atender la siguiente condición: ________________________________.',
+    observacionCierre:'Observación adicional: ________________________________________________________________________________________________.'
+  };
 
   function pad(n){return String(n).padStart(2,'0')}
 
@@ -765,6 +772,11 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     }else w.classList.add('hidden');
   }
 
+  function restoreGuideText(){
+    Object.entries(DEFAULT_TEXTS).forEach(([id,value])=>{ if(el(id)) el(id).value=value; });
+    saveDraft();
+  }
+
   function clearAll(){
     if(!confirm('¿Limpiar completamente este registro y el borrador local?'))return;
     localStorage.removeItem(KEY);
@@ -773,7 +785,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 
   el('btnEvaluate').onclick=()=>{evaluate(true);saveDraft();el('resultCard').scrollIntoView({behavior:'smooth',block:'center'})};
   el('btnPrint').onclick=()=>{evaluate(true);saveDraft();window.print()};
-  el('btnSave').onclick=saveDraft;el('btnExport').onclick=exportData;el('btnClear').onclick=clearAll;
+  el('btnSave').onclick=saveDraft;el('btnExport').onclick=exportData;el('btnRestoreText').onclick=restoreGuideText;el('btnClear').onclick=clearAll;
 
   el('logoFile').addEventListener('change',e=>handleLogo(e.target.files[0]));
   [...document.querySelectorAll('.photo-card')].forEach(card=>{
@@ -798,6 +810,10 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 
   if(!el('fecha').value)el('fecha').value=new Date().toISOString().slice(0,10);
   loadDraft();
+  if(!localStorage.getItem(KEY)){
+    Object.entries(DEFAULT_TEXTS).forEach(([id,value])=>{ if(el(id)) el(id).value=value; });
+    saveDraft();
+  }
   updateDuration();updateExternalIncident();validateCriteria();
 })();
 </script>
