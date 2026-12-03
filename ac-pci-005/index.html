@@ -113,7 +113,14 @@ textarea{min-height:82px;resize:vertical}
 .photo-actions{display:flex;gap:7px;align-items:center}
 .photo-actions .filebtn{padding:9px 10px;font-size:11px;flex:1}
 .signature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.sigcard{border:1px solid var(--line);border-radius:12px;padding:12px}
+.signature-grid.single{grid-template-columns:minmax(0,560px);justify-content:center}
+.sigcard{border:1px solid var(--line);border-radius:12px;padding:12px;position:relative}
+.sigcard.single-main{width:100%}
+.sig-remove{
+  position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;
+  padding:0;font-size:16px;line-height:1;background:#fff0f0;color:var(--red);border:1px solid #efcaca
+}
+.sig-restore{margin-top:10px;text-align:center}
 .signature-upload{border:1px dashed #aebfc6;border-radius:10px;background:#fff;padding:10px}
 .signature-preview{height:150px;border-radius:8px;background:#f6fafb;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#5d737e;font-size:11px;text-align:center}
 .signature-preview img{max-width:100%;max-height:100%;object-fit:contain}
@@ -211,6 +218,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   .grid4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2mm!important}
   .precheck{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1.5mm!important}
   .signature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3mm!important}
+  .signature-grid.single{grid-template-columns:110mm!important;justify-content:center!important}
   .photos{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2.5mm!important}
   .metrics{grid-template-columns:repeat(4,1fr)!important;gap:2mm!important;margin:2mm 0!important}
 
@@ -306,7 +314,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     <div>
       <h1>AquaCheck – Protocolo de Prueba Hidráulica PCI</h1>
       <div class="sub">Registro digital de campo para pruebas hidrostáticas en sistemas de agua contra incendio.</div>
-      <span class="code">AC-PCI-005 · Digital v1.0 R07</span>
+      <span class="code">AC-PCI-005 · Digital v1.0 R08</span>
     </div>
   </header>
 
@@ -581,7 +589,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 
   <h2>11. Conformidad y firmas</h2>
   <section class="section">
-    <div class="signature-grid">
+    <div class="signature-grid" id="signatureGrid">
       <div class="sigcard">
         <label>Firma del ingeniero(a) / supervisor responsable</label>
         <div class="signature-upload">
@@ -596,7 +604,8 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
           <input id="firmaRespCip" type="text" placeholder="CIP / colegiatura" data-save>
         </div>
       </div>
-      <div class="sigcard">
+      <div class="sigcard" id="witnessSigCard">
+        <button class="sig-remove no-print" id="removeWitnessSig" type="button" title="Ocultar firma del testigo">×</button>
         <label>Firma del representante / testigo</label>
         <div class="signature-upload">
           <div class="signature-preview" id="sigTestigoPreview">Sube una imagen de la firma</div>
@@ -610,6 +619,9 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
           <input id="firmaTestigoCargo" type="text" placeholder="Cargo / empresa" data-save>
         </div>
       </div>
+    </div>
+    <div class="sig-restore no-print hidden" id="restoreWitnessWrap">
+      <button class="ghost" id="restoreWitnessSig" type="button">+ Mostrar firma del testigo</button>
     </div>
   </section>
 
@@ -626,6 +638,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   const el=id=>document.getElementById(id);
   let photos=[null,null,null,null];
   const signatures={sigResp:null,sigTestigo:null};
+  let witnessVisible=true;
   let loading=false;
 
   const DEFAULT_TEXTS={
@@ -848,6 +861,25 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     saveDraft();
   }
 
+  function updateWitnessLayout(){
+    const grid=el('signatureGrid');
+    const card=el('witnessSigCard');
+    const restore=el('restoreWitnessWrap');
+    const main=grid ? grid.querySelector('.sigcard') : null;
+    if(!grid||!card||!restore)return;
+    if(witnessVisible){
+      card.classList.remove('hidden');
+      grid.classList.remove('single');
+      if(main)main.classList.remove('single-main');
+      restore.classList.add('hidden');
+    }else{
+      card.classList.add('hidden');
+      grid.classList.add('single');
+      if(main)main.classList.add('single-main');
+      restore.classList.remove('hidden');
+    }
+  }
+
   function snapshot(){
     const fields={};
     document.querySelectorAll('[data-save]').forEach((x,i)=>{
@@ -859,12 +891,13 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       obs:c.querySelector('input').value
     }));
     return {
-      version:'AC-PCI-005 Digital v1.0 R07',
+      version:'AC-PCI-005 Digital v1.0 R08',
       savedAt:new Date().toISOString(),
       fields,checks,photos,
       captions:[...document.querySelectorAll('[data-caption]')].map(x=>x.value),
       brand:el('brandImg').src,
-      signatures:{sigResp:signatures.sigResp||null,sigTestigo:signatures.sigTestigo||null}
+      signatures:{sigResp:signatures.sigResp||null,sigTestigo:signatures.sigTestigo||null},
+      witnessVisible
     };
   }
 
@@ -907,6 +940,8 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
           if(p)p.innerHTML='<img alt="Firma cargada" src="'+d.signatures[id]+'">';
         });
       }
+      if(typeof d.witnessVisible==='boolean')witnessVisible=d.witnessVisible;
+      updateWitnessLayout();
       updateDuration();evaluate(false);
       loading=false;
       el('autosave').textContent='Borrador recuperado de este dispositivo.';
@@ -982,6 +1017,8 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   el('sigRespFile').addEventListener('change',e=>handleSignatureUpload('sigResp',e.target.files[0]));
   el('sigTestigoFile').addEventListener('change',e=>handleSignatureUpload('sigTestigo',e.target.files[0]));
   document.querySelectorAll('[data-clear-upload]').forEach(b=>b.onclick=()=>clearSignatureUpload(b.dataset.clearUpload));
+  el('removeWitnessSig').onclick=()=>{witnessVisible=false;updateWitnessLayout();saveDraft();};
+  el('restoreWitnessSig').onclick=()=>{witnessVisible=true;updateWitnessLayout();saveDraft();};
 
   document.addEventListener('input',e=>{
     if(e.target.matches('[data-save]')){saveDraft();evaluate(false)}
@@ -1003,7 +1040,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     Object.entries(DEFAULT_TEXTS).forEach(([id,value])=>{ if(el(id)) el(id).value=value; });
     saveDraft();
   }
-  updateDuration();updateExternalIncident();validateCriteria();
+  updateDuration();updateExternalIncident();updateWitnessLayout();validateCriteria();
 })();
 </script>
 </body>
