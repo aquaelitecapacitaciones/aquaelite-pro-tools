@@ -558,11 +558,20 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       ['Fuga en tramo ensayado',leak],['Incidencia externa',externalIncident],['Intervención en tramo ensayado',intervention]
     ];
     const missingFields=requiredFields.filter(([,v])=>String(v).trim()==='').map(([name])=>name);
+    const technicalRequired=[
+      ['Fuente del criterio',el('fuente').value],['Presión objetivo',el('presionObjetivo').value],
+      ['Presión mínima aceptable',el('presionMin').value],['Duración requerida',el('duracionReq').value],
+      ['Hora de inicio',el('horaInicio').value],['Presión inicial',el('presionInicial').value],
+      ['Hora de fin',el('horaFin').value],['Presión final',el('presionFinal').value],
+      ['Fuga en tramo ensayado',leak],['Incidencia externa',externalIncident],['Intervención en tramo ensayado',intervention]
+    ];
+    const technicalMissing=technicalRequired.filter(([,v])=>String(v).trim()==='').map(([name])=>name);
     let status='PENDIENTE / REQUIERE VERIFICACIÓN';
     let cls='warn';
     let reasons=[];
 
     if(missingFields.length)reasons.push('completar antes de emitir el protocolo: '+missingFields.join(', '));
+    if(technicalMissing.length)reasons.push('faltan criterios técnicos esenciales: '+technicalMissing.join(', '));
     if(!Number.isFinite(initial)||!Number.isFinite(final)||!Number.isFinite(dur))reasons.push('faltan datos de inicio o fin de la prueba');
     if(checks.pending>0)reasons.push('hay verificaciones previas pendientes');
     if(checks.criticalFails>0)reasons.push('existe una condición crítica de preparación no conforme');
@@ -593,7 +602,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       status='PRUEBA PENDIENTE DE COMPLETAR — INCIDENCIA EXTERNA';
       cls='warn';
       reasons.push('la incidencia externa impidió completar el periodo exigido; debe completarse o reiniciarse el periodo válido');
-    } else if(checks.closeBlockers>0 || !Number.isFinite(initial) || !Number.isFinite(final) || !Number.isFinite(dur)){
+    } else if(checks.closeBlockers>0 || technicalMissing.length>0 || !Number.isFinite(initial) || !Number.isFinite(final) || !Number.isFinite(dur)){
       status='PENDIENTE / REQUIERE VERIFICACIÓN';
       cls='warn';
     } else if(externalIncident==='SI'){
