@@ -165,7 +165,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     <div>
       <h1>AquaCheck – Protocolo de Prueba Hidráulica PCI</h1>
       <div class="sub">Registro digital de campo para pruebas hidrostáticas en sistemas de agua contra incendio.</div>
-      <span class="code">AC-PCI-005 · Digital v1.0 R03</span>
+      <span class="code">AC-PCI-005 · Digital v1.0 R04</span>
     </div>
   </header>
 
@@ -340,7 +340,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
           <option value="NO">No</option>
           <option value="SI">Sí — externa al tramo ensayado</option>
         </select>
-        <div class="hint">Ej.: empalme temporal al equipo de presurización, manguera, adaptador o accesorio de conexión. Se registra como advertencia y no descalifica por sí sola al tramo.</div>
+        <div class="hint">Ej.: empalme temporal al equipo de presurización, manguera, adaptador o accesorio de conexión. Se registra como observación. Si la prueba cumple presión y tiempo y la fuga está fuera del tramo ensayado, el resultado puede ser satisfactorio con evaluación posterior pendiente.</div>
       </div>
       <div class="field">
         <label>¿Se realizó ajuste / reparación sobre el tramo ensayado durante el periodo? *</label>
@@ -547,56 +547,69 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     el('mDuracion').textContent=Number.isFinite(dur)?formatDuration(dur):'—';
 
     const requiredFields=[
-      el('cliente').value,el('proyecto').value,el('fecha').value,el('lugar').value,el('sector').value,
-      el('tipoSistema').value,el('responsable').value,el('fuente').value,el('presionObjetivo').value,
-      el('presionMin').value,el('duracionReq').value,el('manoModelo').value,el('manoMax').value,
-      el('horaInicio').value,el('presionInicial').value,el('horaFin').value,el('presionFinal').value,
-      leak,externalIncident,intervention
+      ['Cliente',el('cliente').value],['Proyecto / obra',el('proyecto').value],['Fecha',el('fecha').value],
+      ['Lugar / dirección',el('lugar').value],['Área / sector ensayado',el('sector').value],
+      ['Tipo de sistema',el('tipoSistema').value],['Responsable',el('responsable').value],
+      ['Fuente del criterio',el('fuente').value],['Presión objetivo',el('presionObjetivo').value],
+      ['Presión mínima aceptable',el('presionMin').value],['Duración requerida',el('duracionReq').value],
+      ['Manómetro',el('manoModelo').value],['Rango del manómetro',el('manoMax').value],
+      ['Hora de inicio',el('horaInicio').value],['Presión inicial',el('presionInicial').value],
+      ['Hora de fin',el('horaFin').value],['Presión final',el('presionFinal').value],
+      ['Fuga en tramo ensayado',leak],['Incidencia externa',externalIncident],['Intervención en tramo ensayado',intervention]
     ];
+    const missingFields=requiredFields.filter(([,v])=>String(v).trim()==='').map(([name])=>name);
     let status='PENDIENTE / REQUIERE VERIFICACIÓN';
     let cls='warn';
     let reasons=[];
 
-    if(requiredFields.some(v=>String(v).trim()===''))reasons.push('faltan datos obligatorios');
+    if(missingFields.length)reasons.push('completar antes de emitir el protocolo: '+missingFields.join(', '));
     if(!Number.isFinite(initial)||!Number.isFinite(final)||!Number.isFinite(dur))reasons.push('faltan datos de inicio o fin de la prueba');
     if(checks.pending>0)reasons.push('hay verificaciones previas pendientes');
     if(checks.criticalFails>0)reasons.push('existe una condición crítica de preparación no conforme');
-    if(checks.closeBlockers>0)reasons.push('aún no se confirma la revisión de todas las uniones entre tubos del tramo ensayado');
-    if(externalIncident==='SI')reasons.push('se registró una incidencia externa al tramo ensayado; debe quedar documentada como advertencia');
-    if(externalIncident==='SI'&&externalBlocksPeriod==='SI')reasons.push('la incidencia externa impidió completar el periodo exigido; debe completarse o reiniciarse el periodo válido');
+    if(checks.closeBlockers>0)reasons.push('aún no se confirma la revisión de todas las uniones entre tuberías del tramo ensayado');
     if(Number.isFinite(gaugeMax)&&Number.isFinite(target)&&target>gaugeMax)reasons.push('la presión objetivo supera el rango máximo registrado del manómetro');
 
     const externalPending=externalIncident==='SI'&&externalBlocksPeriod==='SI';
+    const pressureFail=!externalPending&&Number.isFinite(final)&&Number.isFinite(min)&&final<min;
+    const dropFail=!externalPending&&Number.isFinite(maxDrop)&&maxDrop>=0&&Number.isFinite(caida)&&caida>maxDrop;
+    const durationFail=!externalPending&&Number.isFinite(dur)&&Number.isFinite(req)&&dur<req;
     const hardFail=
       checks.criticalFails>0 ||
       leak==='SI' ||
       intervention==='SI' ||
-      (!externalPending&&Number.isFinite(final)&&Number.isFinite(min)&&final<min) ||
-      (!externalPending&&Number.isFinite(maxDrop)&&maxDrop>=0&&Number.isFinite(caida)&&caida>maxDrop) ||
-      (!externalPending&&Number.isFinite(dur)&&Number.isFinite(req)&&dur<req);
+      pressureFail ||
+      dropFail ||
+      durationFail;
 
     if(hardFail){
       status='NO CONFORME / REQUIERE REPETIR O CORREGIR';
       cls='bad';
       if(leak==='SI')reasons.push('se registró fuga atribuible al tramo ensayado');
       if(intervention==='SI')reasons.push('hubo intervención sobre el tramo ensayado durante el periodo de prueba');
-      if(!externalPending&&Number.isFinite(final)&&Number.isFinite(min)&&final<min)reasons.push('la presión final está por debajo del mínimo aceptable');
-      if(!externalPending&&Number.isFinite(maxDrop)&&maxDrop>=0&&Number.isFinite(caida)&&caida>maxDrop)reasons.push('la caída registrada supera la tolerancia definida');
-      if(!externalPending&&Number.isFinite(dur)&&Number.isFinite(req)&&dur<req)reasons.push('la duración registrada es menor que la requerida');
+      if(pressureFail)reasons.push('la presión final está por debajo del mínimo aceptable');
+      if(dropFail)reasons.push('la caída registrada supera la tolerancia definida');
+      if(durationFail)reasons.push('la duración registrada es menor que la requerida');
     } else if(externalPending){
       status='PRUEBA PENDIENTE DE COMPLETAR — INCIDENCIA EXTERNA';
       cls='warn';
-    } else if(checks.closeBlockers>0 || requiredFields.some(v=>String(v).trim()==='') || !Number.isFinite(initial) || !Number.isFinite(final) || !Number.isFinite(dur) || checks.pending>0){
+      reasons.push('la incidencia externa impidió completar el periodo exigido; debe completarse o reiniciarse el periodo válido');
+    } else if(checks.closeBlockers>0 || !Number.isFinite(initial) || !Number.isFinite(final) || !Number.isFinite(dur)){
       status='PENDIENTE / REQUIERE VERIFICACIÓN';
       cls='warn';
-    } else {
-      status=externalIncident==='SI'?'PRUEBA HIDRÁULICA CONFORME CON ADVERTENCIA':'PRUEBA HIDRÁULICA CONFORME';
+    } else if(externalIncident==='SI'){
+      status='PRUEBA SATISFACTORIA — REQUIERE EVALUACIÓN POSTERIOR PENDIENTE';
       cls='good';
-      if(externalIncident==='SI'){
-        reasons.push('la incidencia registrada corresponde a una conexión auxiliar o montaje de prueba y no descalifica por sí sola el tramo ensayado');
-      }else{
-        reasons.push('se alcanzó el criterio registrado, se cumplió la duración y no se reportaron fugas atribuibles al tramo ensayado ni intervenciones durante el periodo');
-      }
+      reasons.push('la presión y duración registradas cumplen el criterio ingresado y no se reportó fuga atribuible al tramo ensayado');
+      reasons.push('la fuga/incidencia fue registrada en un accesorio o conexión auxiliar fuera del área de prueba, por lo que no descalifica el tramo ensayado');
+      reasons.push('la incidencia deberá ser corregida y verificada posteriormente en el componente correspondiente');
+    } else if(checks.pending>0){
+      status='PRUEBA SATISFACTORIA — CON VERIFICACIONES DOCUMENTALES PENDIENTES';
+      cls='good';
+      reasons.push('el resultado hidráulico registrado es satisfactorio; quedan verificaciones documentales por completar antes de emitir el protocolo final');
+    } else {
+      status='PRUEBA SATISFACTORIA';
+      cls='good';
+      reasons.push('se alcanzó el criterio registrado, se cumplió la duración y no se reportaron fugas atribuibles al tramo ensayado ni intervenciones durante el periodo');
     }
 
     const card=el('resultCard');
@@ -691,7 +704,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       obs:c.querySelector('input').value
     }));
     return {
-      version:'AC-PCI-005 Digital v1.0 R03',
+      version:'AC-PCI-005 Digital v1.0 R04',
       savedAt:new Date().toISOString(),
       fields,checks,photos,
       captions:[...document.querySelectorAll('[data-caption]')].map(x=>x.value),
