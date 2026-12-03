@@ -167,7 +167,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     <div>
       <h1>AquaCheck – Protocolo de Prueba Hidráulica PCI</h1>
       <div class="sub">Registro digital de campo para pruebas hidrostáticas en sistemas de agua contra incendio.</div>
-      <span class="code">AC-PCI-005 · Digital v1.0 R05</span>
+      <span class="code">AC-PCI-005 · Digital v1.0 R06</span>
     </div>
   </header>
 
@@ -351,6 +351,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
           <option value="NO">No</option>
           <option value="SI">Sí — requiere repetir el periodo aplicable</option>
         </select>
+        <div class="hint">Si la incidencia fue únicamente en un accesorio o conexión auxiliar fuera del tramo ensayado, este campo no bloquea el resultado de la prueba.</div>
       </div>
     </div>
 
@@ -569,15 +570,18 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       ['Hora de fin',el('horaFin').value],['Presión final',el('presionFinal').value],
       ['Fuga en tramo ensayado',leak],['Incidencia externa',externalIncident],['Intervención en tramo ensayado',intervention]
     ];
-    const missingFields=requiredFields.filter(([,v])=>String(v).trim()==='').map(([name])=>name);
+    let missingFields=requiredFields.filter(([,v])=>String(v).trim()==='').map(([name])=>name);
+    if(externalIncident==='SI'&&leak==='NO')missingFields=missingFields.filter(name=>name!=='Intervención en tramo ensayado');
     const technicalRequired=[
       ['Fuente del criterio',el('fuente').value],['Presión objetivo',el('presionObjetivo').value],
       ['Presión mínima aceptable',el('presionMin').value],['Duración requerida',el('duracionReq').value],
       ['Hora de inicio',el('horaInicio').value],['Presión inicial',el('presionInicial').value],
       ['Hora de fin',el('horaFin').value],['Presión final',el('presionFinal').value],
-      ['Fuga en tramo ensayado',leak],['Incidencia externa',externalIncident],['Intervención en tramo ensayado',intervention]
+      ['Fuga en tramo ensayado',leak],['Incidencia externa',externalIncident]
     ];
     const technicalMissing=technicalRequired.filter(([,v])=>String(v).trim()==='').map(([name])=>name);
+    const interventionRequired=!(externalIncident==='SI'&&leak==='NO');
+    if(interventionRequired && String(intervention).trim()==='')technicalMissing.push('Intervención en tramo ensayado');
     let status='PENDIENTE / REQUIERE VERIFICACIÓN';
     let cls='warn';
     let reasons=[];
@@ -618,7 +622,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       status='PENDIENTE / REQUIERE VERIFICACIÓN';
       cls='warn';
     } else if(externalIncident==='SI'){
-      status='PRUEBA SATISFACTORIA — REQUIERE EVALUACIÓN POSTERIOR PENDIENTE';
+      status='PRUEBA SATISFACTORIA — REQUIERE EVALUACIÓN POSTERIOR';
       cls='good';
       reasons.push('la presión y duración registradas cumplen el criterio ingresado y no se reportó fuga atribuible al tramo ensayado');
       reasons.push('la fuga/incidencia fue registrada en un accesorio o conexión auxiliar fuera del área de prueba, por lo que no descalifica el tramo ensayado');
@@ -716,7 +720,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       obs:c.querySelector('input').value
     }));
     return {
-      version:'AC-PCI-005 Digital v1.0 R05',
+      version:'AC-PCI-005 Digital v1.0 R06',
       savedAt:new Date().toISOString(),
       fields,checks,photos,
       captions:[...document.querySelectorAll('[data-caption]')].map(x=>x.value),
