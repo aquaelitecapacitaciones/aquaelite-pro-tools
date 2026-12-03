@@ -114,9 +114,11 @@ textarea{min-height:82px;resize:vertical}
 .photo-actions .filebtn{padding:9px 10px;font-size:11px;flex:1}
 .signature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .sigcard{border:1px solid var(--line);border-radius:12px;padding:12px}
-canvas.signature{width:100%;height:150px;border:1px dashed #aebfc6;border-radius:9px;background:#fff;touch-action:none;display:block}
-.sigtools{display:flex;justify-content:flex-end;margin-top:7px}
-.sigtools button{padding:7px 10px;font-size:11px}
+.signature-upload{border:1px dashed #aebfc6;border-radius:10px;background:#fff;padding:10px}
+.signature-preview{height:150px;border-radius:8px;background:#f6fafb;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#5d737e;font-size:11px;text-align:center}
+.signature-preview img{max-width:100%;max-height:100%;object-fit:contain}
+.sigtools{display:flex;gap:7px;justify-content:flex-end;margin-top:7px;flex-wrap:wrap}
+.sigtools button,.sigtools .filebtn{padding:7px 10px;font-size:11px}
 .footer{border-top:1px solid var(--line);margin-top:26px;padding-top:12px;text-align:center;color:#405963;font-size:10px;line-height:1.6}
 .autosave{font-size:10px;color:#405963;text-align:center;padding:3px 0 0}
 .smallprint{font-size:10px;color:#405963;line-height:1.5}
@@ -165,7 +167,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     <div>
       <h1>AquaCheck – Protocolo de Prueba Hidráulica PCI</h1>
       <div class="sub">Registro digital de campo para pruebas hidrostáticas en sistemas de agua contra incendio.</div>
-      <span class="code">AC-PCI-005 · Digital v1.0 R04</span>
+      <span class="code">AC-PCI-005 · Digital v1.0 R05</span>
     </div>
   </header>
 
@@ -442,8 +444,13 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     <div class="signature-grid">
       <div class="sigcard">
         <label>Firma del ingeniero(a) / supervisor responsable</label>
-        <canvas id="sigResp" class="signature"></canvas>
-        <div class="sigtools no-print"><button class="ghost" type="button" data-clear-sig="sigResp">Limpiar firma</button></div>
+        <div class="signature-upload">
+          <div class="signature-preview" id="sigRespPreview">Sube una imagen de la firma</div>
+          <div class="sigtools no-print">
+            <label class="filebtn ghost">📎 Subir firma<input id="sigRespFile" type="file" accept="image/*" hidden></label>
+            <button class="ghost" type="button" data-clear-upload="sigResp">Quitar firma</button>
+          </div>
+        </div>
         <div class="grid2" style="margin-top:8px">
           <input id="firmaRespNombre" type="text" placeholder="Nombre" data-save>
           <input id="firmaRespCip" type="text" placeholder="CIP / colegiatura" data-save>
@@ -451,8 +458,13 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       </div>
       <div class="sigcard">
         <label>Firma del representante / testigo</label>
-        <canvas id="sigTestigo" class="signature"></canvas>
-        <div class="sigtools no-print"><button class="ghost" type="button" data-clear-sig="sigTestigo">Limpiar firma</button></div>
+        <div class="signature-upload">
+          <div class="signature-preview" id="sigTestigoPreview">Sube una imagen de la firma</div>
+          <div class="sigtools no-print">
+            <label class="filebtn ghost">📎 Subir firma<input id="sigTestigoFile" type="file" accept="image/*" hidden></label>
+            <button class="ghost" type="button" data-clear-upload="sigTestigo">Quitar firma</button>
+          </div>
+        </div>
         <div class="grid2" style="margin-top:8px">
           <input id="firmaTestigoNombre" type="text" placeholder="Nombre" data-save>
           <input id="firmaTestigoCargo" type="text" placeholder="Cargo / empresa" data-save>
@@ -473,7 +485,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   const KEY='aq_ac_pci_005_r02_prefill';
   const el=id=>document.getElementById(id);
   let photos=[null,null,null,null];
-  const signatures={};
+  const signatures={sigResp:null,sigTestigo:null};
   let loading=false;
 
   const DEFAULT_TEXTS={
@@ -677,30 +689,21 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     el('brandImg').src=data;saveDraft();
   }
 
-  function setupSignature(id){
-    const c=el(id),ctx=c.getContext('2d');
-    let drawing=false,last=null;
-    function resize(){
-      const ratio=window.devicePixelRatio||1;
-      const old=signatures[id]||c.toDataURL();
-      c.width=c.clientWidth*ratio;c.height=c.clientHeight*ratio;
-      ctx.setTransform(ratio,0,0,ratio,0,0);
-      ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#12242d';
-      if(signatures[id]){
-        const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,c.clientWidth,c.clientHeight);im.src=signatures[id];
-      }
-    }
-    function pos(e){const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top}}
-    function down(e){drawing=true;last=pos(e);e.preventDefault()}
-    function move(e){if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;e.preventDefault()}
-    function up(){if(!drawing)return;drawing=false;signatures[id]=c.toDataURL('image/png');saveDraft()}
-    c.addEventListener('mousedown',down);c.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
-    c.addEventListener('touchstart',down,{passive:false});c.addEventListener('touchmove',move,{passive:false});c.addEventListener('touchend',up);
-    setTimeout(resize,0);
-    return {resize,clear:function(){ctx.clearRect(0,0,c.clientWidth,c.clientHeight);signatures[id]=null;saveDraft()}};
+  async function handleSignatureUpload(key,file){
+    if(!file)return;
+    const data=await compressImage(file,1200,.85);
+    signatures[key]=data;
+    const p=el(key+'Preview');
+    p.innerHTML='<img alt="Firma cargada" src="'+data+'">';
+    saveDraft();
   }
 
-  const sigApis={sigResp:setupSignature('sigResp'),sigTestigo:setupSignature('sigTestigo')};
+  function clearSignatureUpload(key){
+    signatures[key]=null;
+    const p=el(key+'Preview');
+    p.textContent='Sube una imagen de la firma';
+    saveDraft();
+  }
 
   function snapshot(){
     const fields={};
@@ -713,7 +716,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       obs:c.querySelector('input').value
     }));
     return {
-      version:'AC-PCI-005 Digital v1.0 R04',
+      version:'AC-PCI-005 Digital v1.0 R05',
       savedAt:new Date().toISOString(),
       fields,checks,photos,
       captions:[...document.querySelectorAll('[data-caption]')].map(x=>x.value),
@@ -757,8 +760,8 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
         Object.keys(d.signatures).forEach(id=>{
           if(!d.signatures[id])return;
           signatures[id]=d.signatures[id];
-          const c=el(id),ctx=c.getContext('2d'),im=new Image();
-          im.onload=()=>ctx.drawImage(im,0,0,c.clientWidth,c.clientHeight);im.src=d.signatures[id];
+          const p=el(id+'Preview');
+          if(p)p.innerHTML='<img alt="Firma cargada" src="'+d.signatures[id]+'">';
         });
       }
       updateDuration();evaluate(false);
@@ -813,7 +816,9 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   [...document.querySelectorAll('.photo-card')].forEach(card=>{
     card.querySelector('input[type=file]').addEventListener('change',e=>handlePhoto(card,e.target.files[0]));
   });
-  document.querySelectorAll('[data-clear-sig]').forEach(b=>b.onclick=()=>sigApis[b.dataset.clearSig].clear());
+  el('sigRespFile').addEventListener('change',e=>handleSignatureUpload('sigResp',e.target.files[0]));
+  el('sigTestigoFile').addEventListener('change',e=>handleSignatureUpload('sigTestigo',e.target.files[0]));
+  document.querySelectorAll('[data-clear-upload]').forEach(b=>b.onclick=()=>clearSignatureUpload(b.dataset.clearUpload));
 
   document.addEventListener('input',e=>{
     if(e.target.matches('[data-save]')){saveDraft();evaluate(false)}
@@ -828,7 +833,6 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   });
 
   window.addEventListener('beforeunload',saveDraft);
-  window.addEventListener('resize',()=>Object.values(sigApis).forEach(x=>x.resize()));
 
   if(!el('fecha').value)el('fecha').value=new Date().toISOString().slice(0,10);
   loadDraft();
