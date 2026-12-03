@@ -136,12 +136,151 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   .toolbar{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}
   .toolbar button,.toolbar .filebtn{white-space:nowrap;flex:0 0 auto}
 }
+@page{
+  size:A4 portrait;
+  margin:8mm 8mm 10mm 8mm;
+}
 @media print{
-  body{background:#fff}.toolbar,.no-print,.autosave{display:none!important}.wrap{padding:0}.sheet{box-shadow:none;border-radius:0;margin:0;max-width:none;padding:8mm}
-  .section,.resultcard,.sigcard,.photo-card,.exec-card{break-inside:avoid;page-break-inside:avoid}
-  input,select,textarea{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:3px;background:transparent}
-  .flow .step{border-color:#8ea6b0}.hero{background:#eaf3f7!important;color:var(--navy)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .hero h2{color:var(--navy)!important}.resultcard{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{
+    width:210mm;
+    min-height:297mm;
+    margin:0!important;
+    padding:0!important;
+    background:#fff!important;
+    color:#142631;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  body{font-size:9.2pt;line-height:1.25}
+  .toolbar,.no-print,.autosave{display:none!important}
+  .wrap{width:auto!important;max-width:none!important;margin:0!important;padding:0!important}
+  .sheet{
+    width:auto!important;max-width:none!important;
+    margin:0!important;padding:0!important;
+    border-radius:0!important;box-shadow:none!important
+  }
+
+  .head{
+    grid-template-columns:34mm 1fr!important;
+    gap:5mm!important;
+    padding:0 0 3mm!important;
+    margin:0 0 3mm!important;
+    border-bottom:1.2mm solid var(--blue)!important;
+    break-inside:avoid;
+  }
+  .brandbox{width:34mm!important;height:18mm!important;padding:1.5mm!important;border-radius:2mm!important}
+  h1{font-size:16pt!important;margin:0 0 1.5mm!important;line-height:1.05!important}
+  .sub{font-size:8.5pt!important;line-height:1.25!important}
+  .code{font-size:7.5pt!important;padding:1mm 2mm!important;margin-top:1.5mm!important}
+
+  .hero{
+    margin:0 0 3mm!important;padding:3mm!important;border-radius:3mm!important;
+    background:#eaf3f7!important;color:var(--navy)!important;
+    break-inside:avoid;
+  }
+  .hero h2{display:none!important}
+  .flow{grid-template-columns:repeat(6,1fr)!important;gap:1.5mm!important}
+  .flow .step{
+    padding:1.7mm 1mm!important;font-size:7pt!important;line-height:1.1!important;
+    border-color:#8ea6b0!important;background:#fff!important
+  }
+  .flow .step b{font-size:10pt!important;margin-bottom:.7mm!important}
+  .safety{
+    margin-top:2mm!important;padding:2mm 2.5mm!important;
+    font-size:7.6pt!important;line-height:1.3!important;border-left-width:1mm!important
+  }
+
+  h2{
+    font-size:11pt!important;
+    margin:3.2mm 0 1.5mm!important;
+    padding-left:2mm!important;
+    border-left-width:1mm!important;
+    break-after:avoid-page;
+    page-break-after:avoid;
+  }
+  .section{
+    margin:0 0 2.5mm!important;
+    padding:2.5mm!important;
+    border-radius:2.5mm!important;
+    break-inside:auto!important;
+    page-break-inside:auto!important;
+  }
+
+  .grid2{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2mm 3mm!important}
+  .grid3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2mm 3mm!important}
+  .grid4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2mm!important}
+  .precheck{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1.5mm!important}
+  .signature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3mm!important}
+  .photos{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2.5mm!important}
+  .metrics{grid-template-columns:repeat(4,1fr)!important;gap:2mm!important;margin:2mm 0!important}
+
+  .field{break-inside:avoid;page-break-inside:avoid}
+  label{font-size:7.4pt!important;margin-bottom:.8mm!important}
+  input[type=text],input[type=number],input[type=date],input[type=time],input[type=tel],select,textarea{
+    font-size:8.2pt!important;
+    padding:1.2mm 1mm!important;
+    min-height:0!important;
+    border:0!important;
+    border-bottom:.25mm solid #9aacb4!important;
+    border-radius:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+    overflow:visible!important;
+  }
+  textarea{
+    resize:none!important;
+    line-height:1.25!important;
+    white-space:pre-wrap!important;
+  }
+  .hint,.smallprint{font-size:6.8pt!important;line-height:1.25!important;margin-top:.7mm!important}
+  .unitrow{grid-template-columns:1fr 20mm!important;gap:1.5mm!important}
+
+  .checkcard{
+    padding:1.8mm!important;border-radius:2mm!important;
+    break-inside:avoid;page-break-inside:avoid;
+  }
+  .checkcard strong{font-size:7.7pt!important;margin-bottom:1mm!important}
+  .checkrow{grid-template-columns:29mm 1fr!important;gap:1.5mm!important}
+  .checkrow input,.checkrow select{font-size:7.5pt!important;padding:1mm!important}
+
+  .exec-card,.resultcard,.sigcard,.photo-card,.duration-box{
+    break-inside:avoid;page-break-inside:avoid;
+  }
+  .exec-card{padding:2.5mm!important;border-radius:2.5mm!important}
+  .exec-title{font-size:8.5pt!important;margin-bottom:1.5mm!important}
+  .duration-box{margin-top:2mm!important;padding:2mm!important;border-radius:2mm!important}
+  .duration-box b{font-size:12pt!important}
+  .duration-box span{font-size:7pt!important}
+
+  .resultcard{padding:3mm!important;margin:0!important;border-radius:2.5mm!important}
+  .resulttitle{font-size:13pt!important;margin-bottom:1.5mm!important}
+  .metric{padding:2mm!important;border-radius:2mm!important}
+  .metric b{font-size:11pt!important}
+  .metric span{font-size:6.7pt!important}
+
+  .photo-card{
+    min-height:0!important;padding:2mm!important;border-radius:2mm!important
+  }
+  .photo-preview{
+    height:43mm!important;margin-bottom:1.2mm!important;border-radius:1.5mm!important
+  }
+  .photo-card input[type=text]{font-size:7.5pt!important}
+
+  .sigcard{padding:2.5mm!important;border-radius:2mm!important}
+  .signature-upload{padding:1.5mm!important;border-radius:2mm!important}
+  .signature-preview{height:28mm!important;border-radius:1.5mm!important}
+  .signature-preview img{max-height:27mm!important}
+
+  .footer{
+    margin-top:3mm!important;padding-top:2mm!important;
+    font-size:6.8pt!important;line-height:1.3!important;
+    break-inside:avoid;page-break-inside:avoid
+  }
+
+  .resultcard,.hero{
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact
+  }
   .photo-actions,.remove,.sigtools{display:none!important}
 }
 </style>
@@ -167,7 +306,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
     <div>
       <h1>AquaCheck – Protocolo de Prueba Hidráulica PCI</h1>
       <div class="sub">Registro digital de campo para pruebas hidrostáticas en sistemas de agua contra incendio.</div>
-      <span class="code">AC-PCI-005 · Digital v1.0 R06</span>
+      <span class="code">AC-PCI-005 · Digital v1.0 R07</span>
     </div>
   </header>
 
@@ -720,7 +859,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
       obs:c.querySelector('input').value
     }));
     return {
-      version:'AC-PCI-005 Digital v1.0 R06',
+      version:'AC-PCI-005 Digital v1.0 R07',
       savedAt:new Date().toISOString(),
       fields,checks,photos,
       captions:[...document.querySelectorAll('[data-caption]')].map(x=>x.value),
@@ -813,7 +952,27 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   }
 
   el('btnEvaluate').onclick=()=>{evaluate(true);saveDraft();el('resultCard').scrollIntoView({behavior:'smooth',block:'center'})};
-  el('btnPrint').onclick=()=>{evaluate(true);saveDraft();window.print()};
+  function preparePrint(){
+    document.querySelectorAll('textarea').forEach(t=>{
+      t.dataset.printHeight=t.style.height||'';
+      t.style.height='auto';
+      t.style.height=Math.max(t.scrollHeight,28)+'px';
+    });
+  }
+  function restoreAfterPrint(){
+    document.querySelectorAll('textarea').forEach(t=>{
+      t.style.height=t.dataset.printHeight||'';
+      delete t.dataset.printHeight;
+    });
+  }
+
+  el('btnPrint').onclick=()=>{
+    evaluate(true);
+    saveDraft();
+    preparePrint();
+    requestAnimationFrame(()=>window.print());
+  };
+  window.addEventListener('afterprint',restoreAfterPrint);
   el('btnSave').onclick=saveDraft;el('btnExport').onclick=exportData;el('btnRestoreText').onclick=restoreGuideText;el('btnClear').onclick=clearAll;
 
   el('logoFile').addEventListener('change',e=>handleLogo(e.target.files[0]));
